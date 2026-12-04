@@ -1,0 +1,23 @@
+﻿table,check,rule,n_fail,result
+Sales,PK ไม่ซ้ำ,OrderID ต้องไม่ซ้ำ,0,PASS
+Sales,แถวซ้ำทั้งแถว,ไม่มีแถวซ้ำทุกคอลัมน์,0,PASS
+Sales,ค่าว่าง,ทุกคอลัมน์ต้องไม่ว่าง,0,PASS
+Sales,FK ลูกค้า,CustomerID ต้องอยู่ใน Customers,0,PASS
+Sales,FK สินค้า,ProductID ต้องอยู่ใน Products,0,PASS
+Sales,FK พื้นที่,RegionID ต้องอยู่ใน Regions,0,PASS
+Sales,ช่วงวันที่,OrderDate 2024-01-01 ถึง 2026-11-30,0,PASS
+Sales,จำนวน,Quantity ≥ 1,0,PASS
+Sales,ราคา,UnitPrice > 0,0,PASS
+Sales,ส่วนลด,Discount 0–0.30,0,PASS
+Sales,สูตรยอดขาย,|TotalSales − Q×P×(1−D)| ≤ 0.01,0,PASS
+Sales,โดเมนค่า,PaymentMethod อยู่ในรายการที่กำหนด,0,PASS
+Sales,โดเมนค่า,SalesChannel อยู่ในรายการที่กำหนด,0,PASS
+Sales,โดเมนค่า,OrderStatus อยู่ในรายการที่กำหนด,0,PASS
+Customers,PK ไม่ซ้ำ,CustomerID ต้องไม่ซ้ำ,0,PASS
+Customers,FK พื้นที่,RegionID ต้องอยู่ใน Regions,0,PASS
+Customers,อายุ,อายุ 18–80 ปี (เฉพาะที่มีวันเกิด),0,PASS
+Customers,ค่าว่าง (ยอมรับได้),DateOfBirth ว่างเฉพาะ Corporate,0,PASS
+Products,PK ไม่ซ้ำ,ProductID ต้องไม่ซ้ำ,0,PASS
+Products,ต้นทุน < ราคา,UnitCost < ListPrice,0,PASS
+Regions,PK ไม่ซ้ำ,RegionID ต้องไม่ซ้ำ,0,PASS
+Regions,เป้าหมาย,SalesTarget > 0,0,PASS

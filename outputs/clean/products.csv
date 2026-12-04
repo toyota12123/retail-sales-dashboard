@@ -1,0 +1,101 @@
+﻿ProductID,ProductName,Category,SubCategory,Brand,Supplier,UnitCost,ListPrice,LaunchDate,IsActive
+P001,Wireless Earbuds Pro,Electronics,Audio,Nexora,"Siam Wholesale Co., Ltd.",1306.49,1890,2019-05-27,Yes
+P002,Bluetooth Speaker Mini,Electronics,Audio,Auralink,Andaman Logistics,547.12,990,2022-11-11,Yes
+P003,Over-Ear Headphones ANC,Electronics,Audio,Nexora,Thai Prime Sourcing,1999.82,3290,2021-07-24,No
+P004,Smartwatch Series S,Electronics,Wearables,Auralink,Sunrise Distribution,3763.46,5990,2023-09-10,Yes
+P005,Fitness Band 4,Electronics,Wearables,Voltix,Andaman Logistics,751.3,1290,2023-05-01,Yes
+P006,Power Bank 20000mAh,Electronics,Accessories,Voltix,Pacific Goods Ltd.,518.28,790,2019-07-19,Yes
+P007,USB-C Fast Charger 65W,Electronics,Accessories,Pixelon,Bangkok Import Hub,382.23,590,2023-08-13,Yes
+P008,4K Action Camera,Electronics,Cameras,Voltix,Thai Prime Sourcing,3119.91,4590,2022-09-17,Yes
+P009,27-inch IPS Monitor,Electronics,Computing,Auralink,Golden Gate Imports,3303.01,5490,2020-01-23,Yes
+P010,Mechanical Keyboard TKL,Electronics,Computing,Auralink,Sunrise Distribution,1517.96,2190,2022-03-16,Yes
+P011,Wireless Mouse Ergonomic,Electronics,Computing,Nexora,Bangkok Import Hub,478.95,690,2022-11-16,Yes
+P012,55-inch 4K Smart TV,Electronics,TV & Home Theater,Voltix,Northern Star Trading,10215.41,15900,2021-09-26,Yes
+P013,Tablet 10-inch 128GB,Electronics,Tablets,Pixelon,Thai Prime Sourcing,6489.56,9990,2021-05-01,Yes
+P014,Smartphone X5 128GB,Electronics,Mobile Phones,Auralink,Eastern Trade Partners,8339.49,11900,2023-08-26,Yes
+P015,Air Fryer 5L,Home & Kitchen,Kitchen Appliances,CasaPlus,Bangkok Import Hub,1946.02,2990,2023-05-15,Yes
+P016,Rice Cooker 1.8L,Home & Kitchen,Kitchen Appliances,Kitchara,Thai Prime Sourcing,1182.58,1590,2022-02-21,Yes
+P017,Electric Kettle 1.7L,Home & Kitchen,Kitchen Appliances,Aerolux,Andaman Logistics,438.24,690,2020-12-28,Yes
+P018,Countertop Blender,Home & Kitchen,Kitchen Appliances,CasaPlus,Eastern Trade Partners,842.84,1290,2019-02-01,Yes
+P019,Non-Stick Pan Set 3pc,Home & Kitchen,Cookware,CasaPlus,Golden Gate Imports,804.1,1190,2019-10-26,Yes
+P020,Upright Vacuum Cleaner,Home & Kitchen,Cleaning,Kitchara,Lotus Distribution,2016.48,3490,2019-09-09,Yes
+P021,Robot Vacuum Lite,Home & Kitchen,Cleaning,Aerolux,Eastern Trade Partners,4403.93,7990,2023-10-25,Yes
+P022,Cotton Bed Sheet Set Queen,Home & Kitchen,Bedding,CasaPlus,Sunrise Distribution,1066.41,1490,2020-09-08,Yes
+P023,Memory Foam Pillow,Home & Kitchen,Bedding,CasaPlus,Golden Gate Imports,342.31,590,2023-12-17,Yes
+P024,LED Desk Lamp,Home & Kitchen,Lighting,Aerolux,Bangkok Import Hub,316.58,490,2025-11-12,Yes
+P025,Storage Box Set 6pc,Home & Kitchen,Storage,Aerolux,Northern Star Trading,290.15,450,2020-09-26,Yes
+P026,Countertop Water Purifier,Home & Kitchen,Appliances,Kitchara,Thai Prime Sourcing,2760.72,4990,2019-07-03,Yes
+P027,Microwave Oven 25L,Home & Kitchen,Kitchen Appliances,HomeNest,Pacific Goods Ltd.,2298.53,3290,2019-01-17,Yes
+P028,Standing Electric Fan 16in,Home & Kitchen,Cooling,CasaPlus,Pacific Goods Ltd.,841.38,1190,2022-06-04,Yes
+P029,Cotton Crew T-Shirt,Fashion,Tops,UrbanThread,Northern Star Trading,186.12,290,2020-11-06,Yes
+P030,Slim Fit Denim Jeans,Fashion,Bottoms,UrbanThread,Metro Sourcing Group,668.54,990,2025-01-29,Yes
+P031,Linen Short-Sleeve Shirt,Fashion,Tops,Siam Weave,Andaman Logistics,563.68,790,2019-03-21,Yes
+P032,Summer Floral Dress,Fashion,Dresses,Siam Weave,Northern Star Trading,899.36,1190,2020-03-22,Yes
+P033,Canvas Sneakers,Fashion,Footwear,Siam Weave,Thai Prime Sourcing,790.44,1290,2023-07-28,Yes
+P034,Leather Belt Classic,Fashion,Accessories,UrbanThread,Thai Prime Sourcing,365.88,590,2021-03-09,Yes
+P035,Everyday Backpack 20L,Fashion,Bags,StreetLoom,Andaman Logistics,772.03,990,2022-05-15,No
+P036,Crossbody Handbag,Fashion,Bags,Siam Weave,Pacific Goods Ltd.,1265.25,1890,2022-02-17,Yes
+P037,UV Protection Sunglasses,Fashion,Accessories,Nordic Fit,Bangkok Import Hub,663.06,890,2020-01-03,Yes
+P038,Lightweight Rain Jacket,Fashion,Outerwear,StreetLoom,Metro Sourcing Group,870.14,1390,2023-11-06,Yes
+P039,Pique Polo Shirt,Fashion,Tops,UrbanThread,Pacific Goods Ltd.,364.91,490,2021-09-22,Yes
+P040,Flip-Flop Sandals,Fashion,Footwear,Siam Weave,Bangkok Import Hub,173.2,250,2021-09-25,Yes
+P041,Casual Quartz Watch,Fashion,Accessories,Siam Weave,Golden Gate Imports,1414.72,2290,2024-07-15,Yes
+P042,Baseball Cap,Fashion,Accessories,Siam Weave,Bangkok Import Hub,211.63,290,2019-07-06,Yes
+P043,Sunscreen SPF50+ 50ml,Beauty & Personal Care,Skincare,PureLeaf,Pacific Goods Ltd.,228.98,390,2021-02-01,Yes
+P044,Gentle Facial Cleanser 150ml,Beauty & Personal Care,Skincare,PureLeaf,Mekong Supply Chain,187.15,290,2025-12-20,Yes
+P045,Daily Moisturizer 50g,Beauty & Personal Care,Skincare,Glowra,"Siam Wholesale Co., Ltd.",366.56,590,2025-07-15,Yes
+P046,Matte Lip Tint,Beauty & Personal Care,Makeup,Derma+,Pacific Goods Ltd.,155.61,250,2022-10-21,Yes
+P047,Anti-Dandruff Shampoo 400ml,Beauty & Personal Care,Hair Care,Derma+,Sunrise Distribution,130.69,189,2022-06-20,Yes
+P048,Repair Conditioner 400ml,Beauty & Personal Care,Hair Care,Glowra,Golden Gate Imports,130.63,199,2019-11-12,Yes
+P049,Body Lotion 400ml,Beauty & Personal Care,Body Care,Derma+,Metro Sourcing Group,177.27,229,2021-07-10,Yes
+P050,Eau de Parfum 50ml,Beauty & Personal Care,Fragrance,PureLeaf,"Siam Wholesale Co., Ltd.",1359.17,1890,2022-01-10,Yes
+P051,Vitamin C Serum 30ml,Beauty & Personal Care,Skincare,Derma+,Pacific Goods Ltd.,548.77,890,2019-05-25,Yes
+P052,Sheet Face Mask 10-pack,Beauty & Personal Care,Skincare,PureLeaf,Pacific Goods Ltd.,239.64,350,2019-09-11,No
+P053,Electric Toothbrush Sonic,Beauty & Personal Care,Personal Care,Glowra,Northern Star Trading,838.74,1490,2019-03-20,Yes
+P054,Ionic Hair Dryer,Beauty & Personal Care,Hair Care,Glowra,Bangkok Import Hub,720.57,1290,2023-06-20,Yes
+P055,Jasmine Rice 5kg,Groceries,Staples,GoldenGrain,Thai Prime Sourcing,132.75,189,2020-03-18,Yes
+P056,Cooking Oil 1L,Groceries,Staples,GoldenGrain,Metro Sourcing Group,46.47,65,2023-11-18,Yes
+P057,Instant Noodles 30-pack,Groceries,Staples,Siam Harvest,Mekong Supply Chain,153.49,210,2020-01-01,Yes
+P058,Roasted Coffee Beans 500g,Groceries,Beverages,Siam Harvest,Northern Star Trading,277.26,420,2021-06-05,Yes
+P059,Green Tea Bags 100ct,Groceries,Beverages,FreshPath,Golden Gate Imports,91.29,160,2020-09-02,Yes
+P060,Fish Sauce 700ml,Groceries,Condiments,FreshPath,Northern Star Trading,40.62,55,2021-11-17,Yes
+P061,Snack Variety Box,Groceries,Snacks,FreshPath,Pacific Goods Ltd.,197.03,350,2024-11-12,Yes
+P062,Canned Tuna 6-pack,Groceries,Canned Food,Siam Harvest,"Siam Wholesale Co., Ltd.",139.17,180,2023-03-24,Yes
+P063,Soy Milk 24-pack,Groceries,Beverages,Siam Harvest,Sunrise Distribution,325.3,420,2020-09-27,Yes
+P064,Mixed Nuts 500g,Groceries,Snacks,Siam Harvest,Pacific Goods Ltd.,239.39,320,2021-06-15,Yes
+P065,Extra Virgin Olive Oil 500ml,Groceries,Staples,FreshPath,Andaman Logistics,263.73,390,2022-11-19,Yes
+P066,Protein Bar Box 12pc,Groceries,Snacks,Siam Harvest,Lotus Distribution,287.34,490,2025-07-14,Yes
+P067,Non-Slip Yoga Mat,Sports & Outdoors,Fitness,ActiveEdge,Sunrise Distribution,352.84,490,2019-09-07,No
+P068,Adjustable Dumbbell Set 20kg,Sports & Outdoors,Fitness,TrailBound,Golden Gate Imports,1545.15,2490,2019-07-13,Yes
+P069,Trail Running Shoes,Sports & Outdoors,Footwear,TrailBound,Northern Star Trading,2129.27,2890,2020-09-04,No
+P070,Football Size 5,Sports & Outdoors,Team Sports,ActiveEdge,Eastern Trade Partners,352.06,490,2021-09-09,Yes
+P071,Badminton Racket Set,Sports & Outdoors,Racket Sports,Peakline,"Siam Wholesale Co., Ltd.",928.27,1290,2025-07-05,Yes
+P072,Cycling Helmet,Sports & Outdoors,Cycling,Peakline,Northern Star Trading,732.66,1190,2020-07-07,Yes
+P073,4-Person Camping Tent,Sports & Outdoors,Camping,TrailBound,Metro Sourcing Group,1927.08,3490,2023-11-16,Yes
+P074,Insulated Water Bottle 1L,Sports & Outdoors,Hydration,Peakline,Pacific Goods Ltd.,331.56,450,2023-03-24,Yes
+P075,Resistance Band Set,Sports & Outdoors,Fitness,TrailBound,"Siam Wholesale Co., Ltd.",206.96,350,2023-03-06,Yes
+P076,Speed Jump Rope,Sports & Outdoors,Fitness,ActiveEdge,Bangkok Import Hub,127.01,190,2019-06-03,Yes
+P077,Anti-Fog Swim Goggles,Sports & Outdoors,Swimming,Peakline,Mekong Supply Chain,173.92,290,2020-10-20,Yes
+P078,Trekking Backpack 40L,Sports & Outdoors,Camping,ActiveEdge,Eastern Trade Partners,1143.14,1990,2021-08-04,Yes
+P079,Building Blocks 500pc,Toys & Games,Construction,BrightPlay,Northern Star Trading,528.79,790,2021-11-27,Yes
+P080,Remote Control Car,Toys & Games,Vehicles,KidzCraft,Golden Gate Imports,748.96,1190,2019-02-26,Yes
+P081,Family Board Game,Toys & Games,Games,KidzCraft,Mekong Supply Chain,543.81,890,2020-03-11,Yes
+P082,Jigsaw Puzzle 1000pc,Toys & Games,Puzzles,KidzCraft,Northern Star Trading,305.62,450,2021-12-22,Yes
+P083,Plush Teddy Bear 40cm,Toys & Games,Plush,KidzCraft,Thai Prime Sourcing,242.64,390,2020-08-08,Yes
+P084,Dollhouse Playset,Toys & Games,Dolls,Funtopia,Pacific Goods Ltd.,1369.36,1890,2021-07-27,Yes
+P085,Kids Art & Craft Set,Toys & Games,Arts & Crafts,Funtopia,Thai Prime Sourcing,209.64,350,2024-04-07,Yes
+P086,Kids Learning Tablet,Toys & Games,Educational,Funtopia,Sunrise Distribution,921.16,1590,2021-06-27,Yes
+P087,Water Blaster Toy,Toys & Games,Outdoor Play,BrightPlay,Pacific Goods Ltd.,152.82,250,2022-05-05,Yes
+P088,Strategy Card Game,Toys & Games,Games,Funtopia,Metro Sourcing Group,177.39,290,2021-03-18,Yes
+P089,A4 Copy Paper 5 Reams,Office Supplies,Paper,Papyrus,Bangkok Import Hub,317.79,450,2022-11-28,Yes
+P090,Ballpoint Pens 50-pack,Office Supplies,Writing,DeskWorks,Metro Sourcing Group,137.9,190,2023-04-14,Yes
+P091,Spiral Notebook 5-pack,Office Supplies,Paper,Papyrus,Metro Sourcing Group,137.72,220,2022-12-06,Yes
+P092,Heavy-Duty Stapler,Office Supplies,Desk Accessories,OfficePro,Mekong Supply Chain,128.92,190,2021-03-11,Yes
+P093,Desk Organizer Set,Office Supplies,Desk Accessories,DeskWorks,Metro Sourcing Group,269.37,390,2022-08-11,Yes
+P094,Whiteboard 60x90cm,Office Supplies,Presentation,OfficePro,"Siam Wholesale Co., Ltd.",644.51,890,2024-11-17,Yes
+P095,Printer Ink Cartridge Set,Office Supplies,Printing,Papyrus,Pacific Goods Ltd.,714.78,1290,2020-08-17,Yes
+P096,Laser Printer Mono,Office Supplies,Printing,Papyrus,Golden Gate Imports,3467.75,4990,2019-09-23,Yes
+P097,Ergonomic Office Chair,Office Supplies,Furniture,OfficePro,Northern Star Trading,2900.16,3990,2019-03-11,Yes
+P098,Height-Adjustable Standing Desk,Office Supplies,Furniture,OfficePro,Andaman Logistics,5371.21,8990,2020-12-10,Yes
+P099,Paper Shredder,Office Supplies,Equipment,OfficePro,Golden Gate Imports,1608.34,2490,2023-11-19,Yes
+P100,Label Maker,Office Supplies,Equipment,DeskWorks,Eastern Trade Partners,684.07,1190,2021-07-02,Yes

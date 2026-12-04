@@ -1,0 +1,118 @@
+﻿Sheet,Column,IssueType,n
+Sales,PaymentMethod,Inconsistent category label,440
+Sales,SalesChannel,Inconsistent category label,391
+Sales,OrderStatus,Inconsistent category label,342
+Sales,OrderDate,Inconsistent date format: Text date dd/mm/yyyy,244
+Sales,PaymentMethod,Missing value,220
+Sales,Discount,Missing value,196
+Sales,SalesChannel,Missing value,171
+Sales,CustomerID,Missing value,147
+Sales,UnitPrice,Missing value,147
+Sales,Quantity,Missing value,122
+Sales,RegionID,Missing value,122
+Sales,TotalSales,Missing value,98
+Sales,OrderDate,Missing value,98
+Sales,ProductID,Missing value,98
+Sales,OrderStatus,Missing value,98
+Sales,OrderDate,Inconsistent date format: Text date yyyy-mm-dd,73
+Customers,Gender,Inconsistent category label,60
+Customers,Phone,Inconsistent phone format,60
+Sales,TotalSales,TotalSales inconsistent with Qty x Price x (1-Disc) (7% VAT included),60
+Sales,OrderDate,Inconsistent date format: Text date dd-Mon-yyyy,59
+Sales,TotalSales,Invalid data type (number stored as text with comma),50
+Sales,Quantity,Negative quantity,44
+Sales,Quantity,Invalid data type (text in numeric column),40
+Sales,UnitPrice,Invalid data type (currency symbol / text),40
+Sales,TotalSales,TotalSales inconsistent (discount not applied),40
+Sales,OrderDate,"Inconsistent date format: Text date Mon d, yyyy",39
+Customers,Segment,Inconsistent category label,32
+Customers,JoinDate,Inconsistent date format (text),30
+Sales,Discount,"Incorrect discount (whole-number percent, e.g. 10 instead of 0.10)",30
+Sales,OrderDate,Inconsistent date format: Text date mm/dd/yyyy (US order),29
+Sales,OrderDate,Inconsistent date format: Text date Buddhist Era year,24
+Products,Category,Inconsistent category name,24
+Sales,TotalSales,Negative TotalSales (follows negative quantity),22
+Customers,MarketingOptIn,Inconsistent category label,20
+Sales,CustomerID,Invalid foreign key (customer not in Customers),20
+Customers,LoyaltyTier,Inconsistent category label,20
+Sales,Discount,Invalid data type (percent stored as text),20
+Customers,DateOfBirth,Inconsistent date format (text dd/mm/yyyy),20
+Customers,Email,Missing value,19
+Customers,DateOfBirth,Missing value,18
+Sales,OrderID,Key formatting (case / trailing space),15
+Sales,ProductID,Invalid foreign key (product not in Products),15
+Customers,Phone,Missing value,14
+Customers,Gender,Missing value,14
+Customers,CustomerNameTH,Missing value,12
+Customers,Email,Inconsistent email case,12
+Sales,Discount,Suspicious discount (>30% policy cap),10
+Customers,RegionID,Missing value,10
+Customers,Segment,Missing value,10
+Products,IsActive,Inconsistent category label,10
+Customers,JoinDate,Missing value,10
+Customers,LoyaltyTier,Missing value,10
+Sales,TotalSales,Outlier TotalSales (follows x10 price),10
+Sales,Discount,Incorrect discount (negative),10
+Sales,TotalSales,TotalSales recomputed with suspicious discount,10
+Sales,RegionID,Invalid foreign key (region not in Regions),10
+Sales,UnitPrice,"Outlier (unit price x10, decimal slip)",10
+Customers,CustomerName,Name formatting (case / whitespace),8
+Sales,TotalSales,Outlier TotalSales (follows quantity),8
+Sales,Quantity,Zero quantity,8
+Sales,TotalSales,"Outlier (TotalSales inflated, inputs unchanged)",8
+Sales,CustomerID,Key with trailing whitespace,8
+Sales,Quantity,Outlier (implausible quantity),8
+Sales,Discount,Incorrect discount (>100%),8
+Customers,Email,Invalid email format,8
+Regions,Zone,Inconsistent category label,7
+Sales,OrderDate,Out-of-range date (future),6
+Sales,CustomerID,Key format inconsistency (no zero padding),6
+Sales,ProductID,Key format inconsistency (no zero padding),6
+Sales,RegionID,Key format inconsistency (lowercase),6
+Products,LaunchDate,Inconsistent date format (text),6
+Sales,ProductID,Key with trailing whitespace,6
+Sales,RegionID,Key format inconsistency (no zero padding),6
+Customers,RegionID,Invalid foreign key / key format (RegionID),6
+Sales,TotalSales,TotalSales zero from 100% discount,5
+Sales,Discount,Incorrect discount (100%),5
+Sales,ProductID,Key format inconsistency (lowercase),5
+Sales,OrderDate,Out-of-range date (before 2024),5
+Sales,CustomerID,Key format inconsistency (lowercase),5
+Products,ProductName,Name formatting (case / whitespace),5
+Customers,DateOfBirth,Inconsistent date format (Buddhist Era year),5
+Customers,DateOfBirth,Invalid birth date (future),4
+Sales,CustomerID,Invalid data type (numeric customer key),4
+Sales,CustomerID,Invalid foreign key (C0000 placeholder),4
+Products,Brand,Missing value,4
+Sales,TotalSales,Outlier TotalSales (follows /100 price),4
+Sales,UnitPrice,Outlier (unit price /100),4
+Sales,RegionID,Invalid foreign key (region code text),4
+Sales,RegionID,Key with trailing whitespace,4
+Sales,ProductID,Key format inconsistency (hyphen),4
+Sales,OrderDate,Impossible calendar date (text),4
+Products,UnitCost,UnitCost greater than ListPrice (negative margin),3
+Customers,DateOfBirth,Invalid birth date (implausible age),3
+Products,Category,Missing value,3
+Products,Supplier,Missing value,3
+Products,ListPrice,Invalid data type (currency text),3
+Products,SubCategory,Inconsistent sub-category name,3
+Sales,RegionID,Invalid foreign key (R00 placeholder),3
+Sales,ProductID,Invalid foreign key (P000 placeholder),3
+Regions,StoreOpenDate,Inconsistent date format (text),3
+Sales,CustomerID,Invalid foreign key (other format),3
+Sales,RegionID,Invalid data type (numeric region key),3
+Regions,RegionName,Name formatting (case / whitespace),2
+Products,SubCategory,Missing value,2
+Products,LaunchDate,Missing value,2
+Regions,RegionManager,Missing value,2
+Sales,OrderDate,Placeholder date 1900-01-01,2
+Regions,StoreCount,Invalid data type (number spelled out),1
+Regions,Zone,Missing value,1
+Products,ProductName,Duplicate product name under different ProductID,1
+Products,Brand,Duplicate product name under different ProductID,1
+Regions,SalesTarget2025,"Outlier (target x1000, unit error)",1
+Products,UnitCost,Negative cost,1
+Regions,PopulationMillions,Invalid data type (text with unit),1
+Regions,RegionNameTH,Missing value,1
+Regions,SalesTarget2026,Missing value,1
+Products,ListPrice,Zero list price,1

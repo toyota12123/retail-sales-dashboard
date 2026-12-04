@@ -1,0 +1,49 @@
+table,field,web_key,description_th,data_type,unit_domain,key_role,published
+Sales,OrderID,id,รหัสคำสั่งซื้อ 1 แถว = 1 ออเดอร์,Text,รูปแบบ ORD-YYYY-NNNNN,PK,Yes
+Sales,OrderDate,d,วันที่สั่งซื้อ,Date,yyyy-mm-dd ช่วง 2024-01-01 ถึง 2026-11-30,,Yes
+Sales,CustomerID,c,ลูกค้าผู้สั่งซื้อ,Text,C#### อ้างอิง Customers,FK → Customers,Yes
+Sales,ProductID,p,สินค้าที่ขาย,Text,P### อ้างอิง Products,FK → Products,Yes
+Sales,RegionID,r,จังหวัด/พื้นที่ที่บันทึกการขาย,Text,R01–R20 อ้างอิง Regions,FK → Regions,Yes
+Sales,Quantity,q,จำนวนชิ้นที่ขาย,Whole number,ชิ้น; จำนวนเต็ม ≥ 1,,Yes
+Sales,UnitPrice,up,ราคาขายต่อหน่วยก่อนส่วนลด (ปรับ +3% ปี 2025 และ +5% ปี 2026 จาก ListPrice),Decimal,บาท (THB) ทศนิยม 2 ตำแหน่ง > 0,,Yes
+Sales,Discount,disc,อัตราส่วนลด เก็บเป็นสัดส่วน (0.10 = 10%),Decimal,สัดส่วน 0.00–0.30,,Yes
+Sales,TotalSales,ts,ยอดขายสุทธิไม่รวม VAT = Quantity × UnitPrice × (1 − Discount),Decimal,บาท (THB) ทศนิยม 2 ตำแหน่ง,คำนวณ,Yes
+Sales,PaymentMethod,pay,วิธีชำระเงิน,Text (category),Credit Card / Debit Card / PromptPay QR / Cash / Bank Transfer / TrueMoney Wallet / Cash on Delivery / Installment,,Yes
+Sales,SalesChannel,ch,ช่องทางการขาย,Text (category),In-Store / Online / Mobile App / Marketplace / Phone Order,,Yes
+Sales,OrderStatus,st,สถานะคำสั่งซื้อ,Text (category),Completed / Shipped / Pending / Cancelled / Returned,,Yes
+Customers,CustomerID,c,รหัสลูกค้า,Text,C#### ไม่ซ้ำ,PK,Yes
+Customers,CustomerName,,ชื่อลูกค้า (อังกฤษ) — ข้อมูลส่วนบุคคล ไม่เผยแพร่,Text,ข้อความ,,No (PII)
+Customers,CustomerNameTH,,ชื่อลูกค้า (ไทย) — ข้อมูลส่วนบุคคล ไม่เผยแพร่,Text,ข้อความภาษาไทย,,No (PII)
+Customers,Gender,g,เพศ (Unspecified = ลูกค้านิติบุคคล),Text (category),Male / Female / Unspecified,,Yes
+Customers,DateOfBirth,dob,วันเกิด (ว่างสำหรับลูกค้า Corporate เพราะไม่เกี่ยวข้อง),Date,yyyy-mm-dd; อายุ 18–80 ปี,,Yes
+Customers,Segment,seg,กลุ่มลูกค้า,Text (category),Consumer / Small Business / Corporate,,Yes
+Customers,LoyaltyTier,tier,ระดับสมาชิก,Text (category),Bronze / Silver / Gold / Platinum,,Yes
+Customers,JoinDate,join,วันที่สมัครสมาชิก,Date,yyyy-mm-dd ช่วง 2021-01-01 ถึง 2026-09-30,,Yes
+Customers,RegionID,r,จังหวัดที่อยู่ของลูกค้า,Text,R01–R20,FK → Regions,Yes
+Customers,Email,,อีเมล — ข้อมูลส่วนบุคคล ไม่เผยแพร่,Text,name@domain,,No (PII)
+Customers,Phone,,เบอร์โทร — ข้อมูลส่วนบุคคล ไม่เผยแพร่,Text,0XX-XXX-XXXX,,No (PII)
+Customers,MarketingOptIn,opt,ยินยอมรับข่าวสารการตลาด,Text (category),Yes / No,,Yes
+Products,ProductID,p,รหัสสินค้า,Text,P001–P100,PK,Yes
+Products,ProductName,name,ชื่อสินค้า,Text,ข้อความ,,Yes
+Products,Category,cat,หมวดสินค้าหลัก,Text (category),8 หมวด เช่น Electronics / Home & Kitchen / Office Supplies,,Yes
+Products,SubCategory,sub,หมวดย่อย,Text (category),ข้อความ เช่น Audio / Cookware,,Yes
+Products,Brand,brand,แบรนด์ (สมมติ),Text,ข้อความ,,Yes
+Products,Supplier,,ผู้จำหน่าย,Text,ข้อความ,,Yes (ไม่ใช้บนเว็บ)
+Products,UnitCost,cost,ต้นทุนต่อหน่วย,Decimal,บาท (THB) > 0 และ < ListPrice,,Yes
+Products,ListPrice,list,ราคาตั้งต้นปี 2024 ต่อหน่วย,Decimal,บาท (THB) > 0,,Yes
+Products,LaunchDate,,วันที่เริ่มขายสินค้า,Date,yyyy-mm-dd,,Yes (ไม่ใช้บนเว็บ)
+Products,IsActive,active,ยังขายอยู่หรือไม่,Text (category),Yes / No,,Yes
+Regions,RegionID,r,รหัสจังหวัด/พื้นที่,Text,R01–R20,PK,Yes
+Regions,RegionName,name,ชื่อจังหวัด (อังกฤษ),Text,ข้อความ,,Yes
+Regions,RegionNameTH,th,ชื่อจังหวัด (ไทย),Text,ข้อความภาษาไทย,,Yes
+Regions,Zone,zone,ภาค,Text (category),Central / North / Northeast / East / South / West,,Yes
+Regions,StoreFormat,fmt,รูปแบบสาขา,Text (category),Flagship / Standard / Compact,,Yes
+Regions,StoreCount,stores,จำนวนสาขาในจังหวัด,Whole number,สาขา; ≥ 1,,Yes
+Regions,RegionManager,,ผู้จัดการภาค — ข้อมูลส่วนบุคคล ไม่เผยแพร่,Text,ข้อความ,,No (PII)
+Regions,PopulationMillions,pop,ประชากรโดยประมาณ,Decimal,ล้านคน > 0,,Yes
+Regions,StoreOpenDate,,วันที่เปิดสาขาแรก,Date,yyyy-mm-dd,,Yes (ไม่ใช้บนเว็บ)
+Regions,SalesTarget2025,t25,เป้ายอดขายทั้งปี 2025,Decimal,บาท (THB),,Yes
+Regions,SalesTarget2026,t26,เป้ายอดขายทั้งปี 2026 (ข้อมูลถึง 30 พ.ย. 2026),Decimal,บาท (THB),,Yes
+Derived,Year,y,ปีของ OrderDate (สร้างในแดชบอร์ด),Whole number,2024 / 2025 / 2026,คำนวณ,Yes
+Derived,IsCancelReturn,,1 ถ้า OrderStatus เป็น Cancelled หรือ Returned,Whole number,0 / 1,คำนวณ,Yes
+Derived,TargetAchievement2025,,ยอดขาย 2025 ÷ SalesTarget2025 ต่อจังหวัด,Decimal,สัดส่วน (1.00 = 100%),คำนวณ,Yes

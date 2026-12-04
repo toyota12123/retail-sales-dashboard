@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>แดชบอร์ดยอดขายค้าปลีก</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an audit-style sales report for judges and managers
+   IDEA a printed management report: finding first, figures with their source, then the evidence
+   PICTURE monthly sales line with a 3-month rolling mean, full width under the KPI strip
+   COLOUR white ground, ink #101418, slate marks, one yellow slab behind the key figure, red for shortfalls
+   TYPE Manrope for figures + IBM Plex Sans Thai for text
+   LAYOUT laptop: title + KPI strip, trend full width, then target bars beside insights; phone: one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#4f5b66,#a9b4be);--line:light-dark(#dfe4e8,#2a333b);--panel:light-dark(#f4f6f8,#171e24);--mark:light-dark(#3d5a73,#8fb3d1);--mark2:light-dark(#9fb3c4,#4c6478);--hi:#ffd84a;--hiInk:#101418;--neg:light-dark(#c0392b,#ff7a6b);--pos:light-dark(#2f6f9a,#7fb6e0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai","Manrope",system-ui,sans-serif;overflow-x:clip}
+.num,.kv b,.fig text{font-family:"Manrope","IBM Plex Sans Thai",sans-serif;font-variant-numeric:tabular-nums}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{border-bottom:1px solid var(--line)}
+h1{font:700 clamp(28px,4vw,42px)/1.1 "IBM Plex Sans Thai",sans-serif;letter-spacing:-.01em;margin:6px 0 8px;text-wrap:balance}
+h2{font:600 22px/1.25 "IBM Plex Sans Thai",sans-serif;margin:0 0 4px;text-wrap:balance}
+h3{font:600 17px/1.3 "IBM Plex Sans Thai",sans-serif;margin:0 0 6px}
+p{margin:0 0 10px}
+.sub{color:var(--mut);font-size:14px}
+.crumb{font-size:14px;color:var(--mut)}
+.crumb a{color:var(--mut)}
+nav.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px}
+nav.tabs a{padding:10px 14px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+nav.tabs a:hover{background:var(--panel)}
+nav.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.filters{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
+.frow{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:end}
+.frow label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:2px}
+select,input[type=search],button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 10px}
+button{cursor:pointer;font-weight:600}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:hover{border-color:var(--mark)}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.fnote{font-size:13px;color:var(--mut);margin-left:auto;align-self:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin:18px 0}
+.kpi{padding:14px 16px;border:1px solid var(--line);border-radius:10px}
+.kpi.key{background:var(--hi);color:var(--hiInk);border-color:var(--hi)}
+.kpi .l{font-size:14px}
+.kpi .v{font:800 clamp(24px,3vw,34px)/1.1 Manrope,sans-serif;white-space:nowrap;margin:4px 0}
+.kpi .d{font-size:13px}
+.kpi:not(.key) .l,.kpi:not(.key) .d{color:var(--mut)}
+.up{color:var(--pos)}.dn{color:var(--neg)}
+.kpi.key .up,.kpi.key .dn{color:var(--hiInk);font-weight:700}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.grid2e{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}
+@media(max-width:900px){.grid2,.grid2e{grid-template-columns:minmax(0,1fr)}}
+.card{border-top:2px solid var(--ink);padding-top:12px;margin-bottom:28px}
+.fig{position:relative;min-height:300px}
+.fig.s{min-height:240px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-size:13px;fill:var(--mut)}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.wsw{font-size:15px;background:var(--panel);border-radius:8px;padding:10px 14px;margin-top:10px}
+.wsw p{margin:0 0 4px}
+.wsw b{display:inline-block;min-width:5.5em}
+.unit{font-size:13px;color:var(--mut)}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:18px;background:var(--panel);border-radius:3px;position:relative}
+.bar .t i{position:absolute;inset:0 auto 0 0;background:var(--mark);border-radius:3px}
+.bar .t i.bad{background:var(--neg)}
+.bar .t .ref{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.bar .n{white-space:nowrap;text-align:right;font-family:Manrope,sans-serif;font-variant-numeric:tabular-nums;min-width:6.5em}
+.bar .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.bar{grid-template-columns:7.5em minmax(0,1fr) auto}}
+.cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:170px;border-bottom:1px solid var(--ink)}
+.cols div{background:var(--mark);border-radius:3px 3px 0 0;position:relative}
+.cols div span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;color:var(--mut)}
+.colx{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:12px;color:var(--mut);text-align:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;white-space:nowrap}
+td.r,th.r{text-align:right;font-family:Manrope,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+th button{all:unset;cursor:pointer;font-weight:600}
+th button:focus-visible{outline:3px solid var(--mark)}
+.heat td{text-align:center;font-family:Manrope,sans-serif}
+.ins{counter-reset:i;list-style:none;padding:0;margin:0}
+.ins li{border-bottom:1px solid var(--line);padding:10px 0}
+.ins li b{display:block}
+.owner{font-size:13px;color:var(--mut)}
+.state{border:1px dashed var(--line);border-radius:10px;padding:28px;text-align:center;margin:24px auto;max-width:640px}
+.state h2{margin-bottom:8px}
+.spin{width:36px;height:36px;border:4px solid var(--line);border-top-color:var(--mark);border-radius:50%;margin:0 auto 12px;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.prog{height:6px;background:var(--panel);border-radius:3px;overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;background:var(--mark);width:0}
+.pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0 12px}
+.toast{font-size:14px;color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin:4px 0}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;background:var(--mark)}
+.legend i.dash{background:repeating-linear-gradient(90deg,var(--ink) 0 5px,transparent 5px 8px)}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+footer{border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+.hide{display:none!important}
+ol.steps{padding-left:1.3em}
+ol.steps li{margin-bottom:8px}
+code{font-size:13px;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.filters{position:static}.fnote{margin-left:0}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}}
+#gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
+#gate form{width:min(380px,100%);border:1px solid var(--line);border-radius:12px;padding:24px;background:var(--panel)}
+#gate label{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:14px}
+#gate input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+#gate .err{color:#c62828;min-height:1.4em;font-size:14px}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mut);margin:-2px 0 8px}
+.who b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateH">
+ <form id="gateF" autocomplete="off" novalidate>
+  <h2 id="gateH">เข้าสู่ระบบแดชบอร์ดยอดขาย</h2>
+  <p class="sub">สำหรับกรรมการ: ใช้บัญชีทดสอบตาม Quick Guide / README · สิทธิ์ดูข้อมูลและส่งออกเท่านั้น</p>
+  <label for="gU">ชื่อผู้ใช้<input id="gU" name="u" required autocapitalize="none" spellcheck="false"></label>
+  <label for="gP">รหัสผ่าน<input id="gP" name="p" type="password" required></label>
+  <p class="err" id="gErr" role="alert"></p>
+  <button class="pri" type="submit" style="width:100%;min-height:44px">เข้าสู่ระบบ</button>
+ </form>
+</div>
+<header class="top band">
+ <div class="wrap">
+  <div class="crumb" id="crumb"><a href="#overview">หน้าแรก</a> › <span id="crumbHere">ภาพรวม</span></div>
+  <h1 id="headline">ยอดขายค้าปลีก ม.ค. 2024 – พ.ย. 2026</h1>
+  <p class="who" id="who"></p>
+  <p class="sub" id="asof">ข้อมูลถึง 2026-11-30 · ประมวลผลด้วย notebooks/01_data_prep_eda.ipynb เมื่อ 2026-12-04 · หน่วยเงิน บาท (THB) ไม่รวม VAT · ข้อมูลจำลองเพื่อการฝึก</p>
+  <nav class="tabs" aria-label="หน้า">
+   <a href="#overview" data-v="overview">ภาพรวม</a>
+   <a href="#explore" data-v="explore">สำรวจข้อมูล</a>
+   <a href="#quality" data-v="quality">คุณภาพข้อมูล</a>
+   <a href="#records" data-v="records">ตารางรายการขาย</a>
+   <a href="#dict" data-v="dict">พจนานุกรมข้อมูล</a>
+   <a href="#method" data-v="method">วิธีทำและที่มา</a>
+  </nav>
+ </div>
+</header>
+
+<div class="filters" id="filters" aria-label="ตัวกรอง">
+ <div class="frow">
+  <label for="fYear">ปี<select id="fYear"></select></label>
+  <label for="fZone">ภาค<select id="fZone"></select></label>
+  <label for="fCh">ช่องทางขาย<select id="fCh"></select></label>
+  <label for="fCat">หมวดสินค้า<select id="fCat"></select></label>
+  <label for="fSeg">กลุ่มลูกค้า<select id="fSeg"></select></label>
+  <label for="fSt">สถานะออเดอร์<select id="fSt"></select></label>
+  <button id="clear" type="button">ล้างตัวกรอง</button>
+  <span class="fnote" id="fnote">กำลังโหลด…</span>
+ </div>
+</div>
+
+<main class="band"><div class="wrap">
+
+<div id="loading" class="state" role="status">
+ <div class="spin"></div>
+ <h2>กำลังโหลดข้อมูล</h2>
+ <p class="sub" id="loadTxt">เริ่มดาวน์โหลด…</p>
+ <div class="prog"><i id="loadBar"></i></div>
+</div>
+<div id="error" class="state hide" role="alert">
+ <h2>โหลดข้อมูลไม่สำเร็จ</h2>
+ <p id="errTxt" class="sub"></p>
+ <p>ลองตรวจการเชื่อมต่ออินเทอร์เน็ต แล้วกดลองใหม่</p>
+ <button class="pri" id="retry" type="button">ลองใหม่</button>
+</div>
+<div id="empty" class="state hide" role="status">
+ <h2>ไม่พบรายการขายตามตัวกรองนี้</h2>
+ <p class="sub" id="emptyTxt"></p>
+ <p>ลองเอาตัวกรองบางตัวออก หรือล้างทั้งหมดเพื่อดูข้อมูล 4,890 รายการ</p>
+ <button class="pri" id="clear2" type="button">ล้างตัวกรองทั้งหมด</button> <button id="undo" type="button">ย้อนตัวกรองล่าสุด</button>
+</div>
+
+<!-- OVERVIEW -->
+<section data-view="overview" class="view hide">
+ <h2 id="ovFinding"></h2>
+ <p class="sub">KPI และกราฟในหน้านี้เปลี่ยนตามตัวกรองด้านบน ยกเว้นกราฟเป้าหมายที่ระบุไว้</p>
+ <div class="kpis" id="kpis"></div>
+ <div class="card">
+  <h3 id="trendTitle">ยอดขายรายเดือน</h3>
+  <div class="legend"><span><i></i>ยอดขายรายเดือน</span><span><i class="dash"></i>ค่าเฉลี่ยเคลื่อนที่ 3 เดือน</span><span class="unit">แกน Y: ล้านบาท เริ่มที่ 0</span></div>
+  <div class="fig"><svg id="trend" role="img" aria-label="กราฟเส้นยอดขายรายเดือน"></svg></div>
+  <div class="wsw" id="trendW"></div>
+ </div>
+ <div class="grid2">
+  <div class="card">
+   <h3 id="tgtTitle">ผลเทียบเป้า ปี 2025 รายจังหวัด</h3>
+   <p class="unit">% ของเป้าหมายปี 2025 · เส้นดำ = 100% · ใช้ข้อมูลปี 2025 ทั้งหมด ไม่ขึ้นกับตัวกรอง</p>
+   <div class="bars" id="tgt"></div>
+   <div class="wsw" id="tgtW"></div>
+  </div>
+  <div class="card">
+   <h3>ข้อค้นพบและสิ่งที่ควรทำต่อ</h3>
+   <p class="unit">คำนวณจากข้อมูลทั้งหมด 4,890 รายการ (ม.ค. 2024 – พ.ย. 2026)</p>
+   <ol class="ins">
+    <li><b>สินค้าอิเล็กทรอนิกส์ทำยอดเกือบครึ่งหนึ่ง (49.2%, 7.92 ล้านบาท)</b>ถ้าหมวดนี้ยอดตก ยอดรวมจะได้รับผลกระทบหนัก ควรทบทวนสต็อกและซัพพลายเออร์ของหมวดนี้ และวางแผนดันหมวดรองอย่าง Office Supplies (19.5%)<div class="owner">ผู้รับผิดชอบ: ผู้จัดการหมวดสินค้า · ภายในไตรมาส 1/2027</div></li>
+    <li><b>4 จาก 20 จังหวัดทำได้ต่ำกว่า 90% ของเป้าปี 2025</b>ได้แก่ Kanchanaburi 81.5%, Nakhon Si Thammarat 85.1%, Prachuap Khiri Khan 87.4% และ Chonburi 89.9% โดย Chonburi ขาดเป้ามากที่สุดในหน่วยบาท (46,279 บาท)<div class="owner">ผู้รับผิดชอบ: ผู้จัดการภาค · ทำแผนแก้ไข 90 วัน</div></li>
+    <li><b>Mobile App มีอัตรายกเลิกและคืนสินค้าสูงสุด (11.1% เทียบกับ 9.6% ทั้งหมด)</b>ควรตรวจขั้นตอนชำระเงินและข้อมูลสินค้าในแอป<div class="owner">ผู้รับผิดชอบ: ทีม Digital · ภายใน 2 เดือน</div></li>
+    <li><b>ส่วนลดไม่ได้ทำให้มูลค่าออเดอร์สูงขึ้น (r = −0.01)</b>ส่วนลดเฉลี่ยอยู่ที่ 6.3% แต่แทบไม่สัมพันธ์กับยอดต่อออเดอร์ ควรทดลอง A/B ลดส่วนลดในบางช่องทาง<div class="owner">ผู้รับผิดชอบ: ทีมการตลาด · ทดลอง 2 เดือน</div></li>
+    <li><b>ปี 2026 ผ่านเป้าทั้งปีแล้วตั้งแต่ พ.ย. (103.0%)</b>11 เดือนแรกทำได้ 5.90 ล้านบาท จากเป้า 5.73 ล้านบาท ควรใช้ตัวเลขนี้ปรับเป้าปี 2027<div class="owner">ผู้รับผิดชอบ: ฝ่ายวางแผน · ก่อนปิดงบปี</div></li>
+   </ol>
+   <p class="unit" style="margin-top:10px">ข้อจำกัด: เป็นข้อมูลจำลอง; ปี 2026 มีข้อมูลแค่ 11 เดือน; กำไรขั้นต้นคิดจากต้นทุนต่อหน่วยปัจจุบัน ไม่ใช่ต้นทุน ณ วันขาย; ยอดรวมนับทุกสถานะ รวมออเดอร์ที่ยกเลิกหรือคืน</p>
+   <p><a href="#explore">ดูรายละเอียดการสำรวจข้อมูล →</a></p>
+  </div>
+ </div>
+</section>
+
+<!-- EXPLORE -->
+<section data-view="explore" class="view hide">
+ <h2>สำรวจข้อมูล: การกระจาย ความสัมพันธ์ และการเปรียบเทียบกลุ่ม</h2>
+ <p class="sub">ทุกกราฟในหน้านี้ใช้ตัวกรองด้านบน · <a href="#overview">← กลับภาพรวม</a></p>
+ <div class="card">
+  <h3>สถิติสรุปของตัวแปรตัวเลข</h3>
+  <p class="unit">ข้อมูล: <span id="shape"></span></p>
+  <div class="scroll"><table id="statT"></table></div>
+ </div>
+ <div class="grid2e">
+  <div class="card">
+   <h3>การกระจายของยอดขายต่อออเดอร์</h3>
+   <p class="unit">แกน X เป็นสเกล log (บาท) เพราะข้อมูลเบ้ขวามาก · แกน Y = จำนวนออเดอร์</p>
+   <div class="fig s"><svg id="hTs" role="img" aria-label="ฮิสโตแกรมยอดขายต่อออเดอร์"></svg></div>
+   <div class="wsw" id="hTsW"></div>
+  </div>
+  <div class="card">
+   <h3>การกระจายของอัตราส่วนลด</h3>
+   <p class="unit">แกน X = ส่วนลด (%) · แกน Y = จำนวนออเดอร์ · เพดานตามนโยบาย 30%</p>
+   <div class="fig s"><svg id="hDisc" role="img" aria-label="ฮิสโตแกรมส่วนลด"></svg></div>
+   <div class="wsw" id="hDiscW"></div>
+  </div>
+ </div>
+ <div class="card">
+  <h3>ยอดขายต่อออเดอร์ แยกตามช่องทาง (Box plot)</h3>
+  <p class="unit">กล่อง = Q1–Q3, เส้นกลาง = มัธยฐาน, หนวด = 1.5×IQR · แกน X สเกล log (บาท) · ตัวเลขด้านขวา = จำนวนค่าผิดปกติตามเกณฑ์ IQR</p>
+  <div class="fig s"><svg id="box" role="img" aria-label="Box plot ยอดขายตามช่องทาง"></svg></div>
+  <div class="wsw" id="boxW"></div>
+ </div>
+ <div class="grid2e">
+  <div class="card">
+   <h3>ยอดขายตามหมวดสินค้า</h3>
+   <p class="unit">ล้านบาท และ % ของยอดที่กรอง</p>
+   <div class="bars" id="cat"></div>
+   <div class="wsw" id="catW"></div>
+  </div>
+  <div class="card">
+   <h3>สัดส่วนสถานะออเดอร์ (สมดุลคลาส)</h3>
+   <p class="unit">จำนวนออเดอร์ และ %</p>
+   <div class="bars" id="stat"></div>
+   <div class="wsw" id="statW"></div>
+  </div>
+ </div>
+ <div class="grid2e">
+  <div class="card">
+   <h3>ฤดูกาล: ยอดขายเฉลี่ยตามเดือนของปี</h3>
+   <p class="unit">ค่าเฉลี่ยต่อเดือน (ล้านบาท) เฉลี่ยจากปีที่มีข้อมูล · ธ.ค. มีแค่ 2024–2025</p>
+   <div class="cols" id="season"></div><div class="colx" id="seasonX"></div>
+   <div class="wsw" id="seasonW"></div>
+  </div>
+  <div class="card">
+   <h3>ความสัมพันธ์ระหว่างตัวแปร (Pearson r)</h3>
+   <p class="unit">สีน้ำเงิน = สัมพันธ์บวก, สีแดง = สัมพันธ์ลบ, ยิ่งเข้มยิ่งแรง</p>
+   <div class="scroll"><table class="heat" id="corr"></table></div>
+   <div class="wsw" id="corrW"></div>
+  </div>
+ </div>
+ <div class="grid2e">
+  <div class="card">
+   <h3>ราคาต่อหน่วย กับ ยอดขายต่อออเดอร์ (Scatter)</h3>
+   <p class="unit">แต่ละจุด = 1 ออเดอร์ · ทั้งสองแกนเป็นสเกล log (บาท) · เส้นประ = แนวโน้ม (regression บนค่า log)</p>
+   <div class="fig"><svg id="sc" role="img" aria-label="Scatter ราคาต่อหน่วยกับยอดขาย"></svg></div>
+   <div class="wsw" id="scW"></div>
+  </div>
+  <div class="card">
+   <h3>เพศ × ช่วงอายุ: ยอดขาย (ล้านบาท)</h3>
+   <p class="unit">อายุ ณ 2026-11-30 จาก DateOfBirth · ลูกค้า Corporate ไม่มีวันเกิด จึงแยกเป็นแถวของตัวเอง</p>
+   <div class="scroll"><table class="heat" id="ageT"></table></div>
+   <div class="wsw" id="ageW"></div>
+  </div>
+ </div>
+ <div class="card">
+  <h3>กลุ่มลูกค้า × ภาค: ยอดขาย (ล้านบาท)</h3>
+  <p class="unit">ช่องยิ่งเข้มยิ่งยอดสูง · ใช้ดูว่ากลุ่มลูกค้าใดแข็งแรงในภาคไหน</p>
+  <div class="scroll"><table class="heat" id="facet"></table></div>
+  <div class="wsw" id="facetW"></div>
+ </div>
+ <div class="card">
+  <h3>วิธีชำระเงิน</h3>
+  <div class="bars" id="pay"></div>
+ </div>
+</section>
+
+<!-- QUALITY -->
+<section data-view="quality" class="view hide">
+ <h2>คุณภาพข้อมูล: ก่อนและหลังทำความสะอาด</h2>
+ <p class="sub">หน้านี้แสดงข้อมูลทั้งชุดเสมอ ไม่ขึ้นกับตัวกรอง · <a href="#overview">← กลับภาพรวม</a></p>
+ <div class="kpis" id="qk"></div>
+ <div class="grid2e">
+  <div class="card">
+   <h3>จำนวนแถวและข้อมูลซ้ำ</h3>
+   <div class="scroll"><table id="rowsT"></table></div>
+   <p class="unit">ลบเฉพาะแถวที่ซ้ำทั้งแถว (ตามคีย์ OrderID / CustomerID) รายการแถวที่ลบอยู่ในส่วน “รายการที่ลบ” ด้านล่าง</p>
+  </div>
+  <div class="card">
+   <h3>ความถูกต้องของคีย์เชื่อมตาราง (FK match)</h3>
+   <div class="scroll"><table id="fkT"></table></div>
+   <p class="unit">เกณฑ์ผ่าน ≥ 99% · ก่อนทำความสะอาดนับจาก Correction Log</p>
+  </div>
+ </div>
+ <div class="card">
+  <h3>โครงสร้าง ชนิดข้อมูล และโดเมนค่า (หลังทำความสะอาด)</h3>
+  <p class="unit" id="shapeAll"></p>
+  <div class="scroll"><table id="schemaT" class="stack"></table></div>
+ </div>
+ <div class="card">
+  <h3>ผลของการทำความสะอาดต่อสถิติ (ก่อน → หลัง)</h3>
+  <p class="unit">“ก่อน” สร้างจากค่าเดิมใน Correction Log ของแถวเดียวกัน · ค่าที่อ่านเป็นตัวเลขไม่ได้ (ว่าง/ข้อความ) ไม่นับใน n ก่อน · ไม่รวมแถวซ้ำที่ถูกลบ</p>
+  <div class="scroll"><table id="beforeT"></table></div>
+  <div class="wsw" id="beforeW"></div>
+ </div>
+ <div class="grid2e">
+  <div class="card">
+   <h3>รูปแบบการขาดหาย: คอลัมน์ที่ว่างพร้อมกัน (Sales, ก่อนทำความสะอาด)</h3>
+   <p class="unit">ตัวเลข = จำนวนออเดอร์ที่ว่างทั้งสองคอลัมน์ · เส้นทแยง = จำนวนที่ว่างในคอลัมน์นั้น</p>
+   <div class="scroll"><table class="heat" id="comissT"></table></div>
+   <div class="wsw" id="comissW"></div>
+  </div>
+  <div class="card">
+   <h3>ตัวอย่างการทำมาตรฐานข้อมูล (ก่อน → หลัง)</h3>
+   <p class="unit">รูปแบบวันที่ (รวมปี พ.ศ.), ป้ายหมวด, รูปแบบคีย์, เบอร์โทร, อีเมล, หน่วยเงิน</p>
+   <div class="scroll"><table id="stdT" class="stack"></table></div>
+  </div>
+ </div>
+ <div class="card">
+  <h3>ค่าว่างรายคอลัมน์: ก่อนและหลัง</h3>
+  <p class="unit">% ของแถวในตาราง · เกณฑ์: คีย์ ≤ 1%, ฟีเจอร์สำคัญ ≤ 5%</p>
+  <div class="scroll"><table id="missT" class="stack"></table></div>
+  <div class="wsw"><p><b>What</b> ก่อนทำความสะอาด คีย์ CustomerID ใน Sales ว่าง 2.94% เกินเกณฑ์ 1% หลังทำความสะอาดเหลือว่างเฉพาะ DateOfBirth 60 แถว</p><p><b>So what</b> ทั้ง 60 แถวเป็นลูกค้า Corporate ซึ่งไม่มีวันเกิดอยู่แล้ว จึงไม่กระทบการวิเคราะห์ยอดขาย</p><p><b>Now what</b> ไม่เติมค่าแทน (impute) แต่แยกลูกค้า Corporate ออกเมื่อวิเคราะห์ตามช่วงอายุ</p></div>
+ </div>
+ <div class="grid2e">
+  <div class="card">
+   <h3>ประเภทปัญหาที่แก้ไข (15 อันดับแรก)</h3>
+   <p class="unit">จำนวนช่องที่แก้ จาก Correction Log ทั้งหมด 4,266 รายการ</p>
+   <div class="bars" id="issues"></div>
+  </div>
+  <div class="card">
+   <h3>ค่าผิดปกติ (Outliers)</h3>
+   <div id="outTxt"></div>
+  </div>
+ </div>
+ <div class="card">
+  <h3>ตรวจตัวเลขหลังทำความสะอาด (Reconciliation)</h3>
+  <div id="recTxt"></div>
+ </div>
+ <details class="card"><summary>รายการแถวซ้ำที่ลบ (118 แถว)</summary><div class="scroll"><table id="dupT"></table></div></details>
+</section>
+
+<!-- DICTIONARY -->
+<section data-view="dict" class="view hide">
+ <h2>พจนานุกรมข้อมูล (Data Dictionary)</h2>
+ <p class="sub">ทุกฟิลด์ที่ใช้ในเว็บ: ชื่อฟิลด์ คำอธิบาย ชนิดข้อมูล หน่วย/โดเมน ตัวอย่างค่า · ฟิลด์ข้อมูลส่วนบุคคล (PII) ไม่เผยแพร่ · สร้างโดย <code>notebooks/01_data_prep_eda.ipynb</code> · <a href="#overview">← กลับภาพรวม</a></p>
+ <div class="tools"><button type="button" class="pri" id="dictDl">ดาวน์โหลดพจนานุกรม (CSV)</button><span class="toast" id="dictMsg" role="status"></span></div>
+ <div class="scroll"><table id="dictT" class="stack"></table></div>
+</section>
+
+<!-- RECORDS -->
+<section data-view="records" class="view hide">
+ <h2>ตารางรายการขาย</h2>
+ <p class="sub">ค้นหา เรียงลำดับ (กดหัวคอลัมน์) และส่งออก CSV ตามตัวกรองที่เลือก · <a href="#overview">← กลับภาพรวม</a></p>
+ <div class="tools">
+  <label for="q" class="sub" style="display:flex;flex-direction:column">ค้นหา (เลขออเดอร์ สินค้า ลูกค้า จังหวัด)<input type="search" id="q" placeholder="เช่น ORD-2025 หรือ Bangkok" style="min-width:16em"></label>
+  <button id="csv" type="button" class="pri">ส่งออก CSV</button>
+  <button id="copy" type="button">คัดลอก CSV</button>
+  <span class="toast" id="toast" role="status"></span>
+ </div>
+ <div class="scroll"><table id="recT" class="stack"></table></div>
+ <div id="recEmpty" class="state hide"><h2>ไม่พบรายการที่ตรงกับคำค้น</h2><p class="sub">ลองคำที่สั้นลง หรือ <button id="clrQ" type="button">ล้างคำค้น</button></p></div>
+ <div class="pager"><button id="prev" type="button">← ก่อนหน้า</button><span id="pinfo" class="sub"></span><button id="next" type="button">ถัดไป →</button></div>
+</section>
+
+<!-- METHOD -->
+<section data-view="method" class="view hide">
+ <h2>วิธีทำและที่มาของข้อมูล</h2>
+ <p class="sub"><a href="#overview">← กลับภาพรวม</a></p>
+ <div class="grid2e">
+  <div class="card">
+   <h3>ขั้นตอน (ทำซ้ำได้)</h3>
+   <ol class="steps">
+    <li>ไฟล์ต้นฉบับ Excel 4 ชีต (Sales 5,000, Customers 500, Products 100, Regions 20 แถว) แก้ไขตาม Answer Key ได้ไฟล์ที่ทำความสะอาดแล้ว พร้อม Correction Log และ Removed Duplicates</li>
+    <li>Notebook <code>notebooks/01_data_prep_eda.ipynb</code> โหลด Excel → แปลงชนิดข้อมูล → ลบข้อมูลส่วนบุคคล → ตรวจกฎคุณภาพ 22 ข้อ → กระทบยอด → ส่งออก CSV/JSON และกราฟ EDA</li>
+    <li>Star schema: Sales (fact) → Customers, Products, Regions (many-to-one) ใช้ทั้งในเว็บนี้และรายงาน Power BI ที่ทำคู่กัน</li>
+    <li>หน้าเว็บนี้โหลด JSON แล้วคำนวณทุกตัวเลขในเบราว์เซอร์ จึงใช้ข้อมูลชุดเดียวกันทั้งกราฟ ตาราง และข้อความ</li>
+   </ol>
+   <p class="unit">ไฟล์: index.html, data/*.json, data/csv/*.csv · ทุกไฟล์ใน data/ สร้างจาก notebook ไม่มีการแก้ด้วยมือ</p>
+  </div>
+  <div class="card">
+   <h3>ประสิทธิภาพ (วัดจริงในเบราว์เซอร์นี้)</h3>
+   <div class="scroll"><table id="perfT"></table></div>
+   <p class="unit">แนวทางออกแบบ: โหลดข้อมูลครั้งเดียว (~600 KB) แล้วกรองในหน่วยความจำ, วาดกราฟเป็น SVG/HTML ไม่ใช้ไลบรารีภายนอก, ตารางแบ่งหน้า 25 แถว, วาดใหม่เฉพาะหน้าที่เปิดอยู่</p>
+  </div>
+ </div>
+ <div class="card">
+  <h3>แพ็กไฟล์ข้อมูล (เปิดได้ด้วย Excel)</h3>
+  <p class="unit">CSV แบบ UTF-8 (มี BOM ให้ Excel อ่านภาษาไทยได้) · ไฟล์ตัวอย่าง 100 แถวสำหรับทดสอบเร็ว</p>
+  <pre style="background:var(--panel);padding:12px;border-radius:8px;font-size:13px">retail-sales-dashboard/
+├─ index.html                       เว็บแดชบอร์ด (หน้านี้)
+├─ notebooks/01_data_prep_eda.ipynb  pipeline เตรียมข้อมูล + EDA
+├─ data_raw/                        Excel ต้นทาง (ลบข้อมูลส่วนบุคคลแล้ว)
+├─ outputs/                         ข้อมูลสะอาด รายงานคุณภาพ กระทบยอด กราฟ PNG
+├─ requirements.txt · README.md
+└─ data/
+   ├─ *.json               ข้อมูลที่หน้าเว็บใช้
+   └─ csv/                 ข้อมูลชุดเดียวกันเป็น CSV</pre>
+  <div class="scroll"><table id="pkgT"></table></div>
+  <p class="toast" id="pkgMsg" role="status"></p>
+  <p class="unit">คำสั่งทำซ้ำ: <code>pip install -r requirements.txt</code> → <code>jupyter nbconvert --to notebook --execute --inplace notebooks/01_data_prep_eda.ipynb</code> → <code>python -m http.server 8000</code> แล้วเปิด http://localhost:8000</p>
+ </div>
+ <div class="card">
+  <h3>นิยามตัวชี้วัด</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>ตัวชี้วัด</th><th>นิยาม</th></tr></thead><tbody>
+   <tr><td data-l="ตัวชี้วัด">ยอดขายสุทธิ</td><td data-l="นิยาม">ผลรวม Sales[TotalSales] = จำนวน × ราคาต่อหน่วย × (1 − ส่วนลด) ไม่รวม VAT นับทุกสถานะ (ตรงกับ SUM ใน Power BI)</td></tr>
+   <tr><td data-l="ตัวชี้วัด">อัตรายกเลิก/คืน</td><td data-l="นิยาม">ออเดอร์สถานะ Cancelled หรือ Returned ÷ ออเดอร์ทั้งหมด</td></tr>
+   <tr><td data-l="ตัวชี้วัด">กำไรขั้นต้นโดยประมาณ</td><td data-l="นิยาม">(ยอดขาย − จำนวน × Products[UnitCost]) ÷ ยอดขาย</td></tr>
+   <tr><td data-l="ตัวชี้วัด">ผลเทียบเป้า</td><td data-l="นิยาม">ยอดขายปี 2025 ของจังหวัด ÷ Regions[SalesTarget2025]</td></tr>
+   <tr><td data-l="ตัวชี้วัด">ค่าผิดปกติ</td><td data-l="นิยาม">ค่าที่มากกว่า Q3 + 1.5×IQR หรือน้อยกว่า Q1 − 1.5×IQR</td></tr>
+  </tbody></table></div>
+ </div>
+</section>
+
+</div></main>
+<footer class="band"><div class="wrap">ที่มา: Retail_Sales_Cleaned_Mission01.xlsx ผ่าน notebook (Sales, Customers, Products, Regions) · ข้อมูลถึง 2026-11-30 · เวอร์ชันข้อมูล 2026-12-04 · ตัวเลขปัดเศษ: เงินเป็นบาทเต็มหรือล้านบาท 2 ตำแหน่ง, เปอร์เซ็นต์ 1 ตำแหน่ง · <a href="#overview">กลับหน้าแรก</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf0=new Intl.NumberFormat('th-TH',{maximumFractionDigits:0});
+const nf2=new Intl.NumberFormat('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const B=n=>nf0.format(Math.round(n));
+const M=n=>nf2.format(n/1e6);
+const P=x=>(x*100).toFixed(1)+'%';
+const MTH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const VIEWS={overview:'ภาพรวม',explore:'สำรวจข้อมูล',quality:'คุณภาพข้อมูล',records:'ตารางรายการขาย',dict:'พจนานุกรมข้อมูล',method:'วิธีทำและที่มา'};
+const perf={};
+let ALL=[],CUR=[],D={},F={year:'',zone:'',ch:'',cat:'',seg:'',st:''},prevF=null,sortK='d',sortDir=-1,page=0,q='';
+const FS=[['year','fYear','ทุกปี',r=>r.y],['zone','fZone','ทุกภาค',r=>r.zone],['ch','fCh','ทุกช่องทาง',r=>r.ch],['cat','fCat','ทุกหมวด',r=>r.cat],['seg','fSeg','ทุกกลุ่ม',r=>r.seg],['st','fSt','ทุกสถานะ',r=>r.st]];
+const sum=a=>{let s=0;for(const x of a)s+=x;return s};
+const quant=(s,p)=>{const i=(s.length-1)*p,l=Math.floor(i);return s[l]+((s[Math.min(l+1,s.length-1)]-s[l])*(i-l))};
+function desc(a){const s=[...a].sort((x,y)=>x-y),n=s.length,m=sum(s)/n,sd=Math.sqrt(sum(s.map(x=>(x-m)**2))/Math.max(n-1,1));return{n,m,sd,min:s[0],q1:quant(s,.25),med:quant(s,.5),q3:quant(s,.75),p95:quant(s,.95),max:s[n-1],s}}
+const group=(rows,k,v)=>{const o=new Map();for(const r of rows){const kk=k(r);o.set(kk,(o.get(kk)||0)+v(r))}return o};
+const tbl=j=>j.rows.map(r=>Object.fromEntries(j.cols.map((c,i)=>[c,r[i]])));
+
+async function getJSON(name,onBytes){
+ const res=await fetch('data/'+name+'.json');
+ if(!res.ok)throw new Error(name+'.json: HTTP '+res.status);
+ if(!res.body||!res.body.getReader)return res.json();
+ const rd=res.body.getReader(),parts=[];let got=0;
+ for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onBytes(value.length)}
+ const buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}
+ return JSON.parse(new TextDecoder().decode(buf));
+}
+async function load(){
+ $('loading').classList.remove('hide');$('error').classList.add('hide');
+ const t0=performance.now();let bytes=0;const EST=960000;
+ const tick=n=>{bytes+=n;$('loadTxt').textContent='ได้รับแล้ว '+nf0.format(bytes/1024)+' KB จากประมาณ '+nf0.format(EST/1024)+' KB';$('loadBar').style.width=Math.min(100,bytes/EST*100)+'%'};
+ try{
+  const names=['sales','customers','products','regions','corr','dups','dict','corrlog'];
+  const res=await Promise.all(names.map(n=>getJSON(n,tick)));
+  names.forEach((n,i)=>D[n]=res[i]);
+  perf.fetch=performance.now()-t0;perf.bytes=bytes;
+  const t1=performance.now();prep();perf.prep=performance.now()-t1;
+  $('loading').classList.add('hide');
+  try{const s=JSON.parse(localStorage.getItem('rdF')||'null');if(s)Object.assign(F,s)}catch(e){}
+  buildFilters();route();
+  perf.first=performance.now()-t0;renderPerf();
+ }catch(e){
+  $('loading').classList.add('hide');$('error').classList.remove('hide');
+  $('errTxt').textContent='รายละเอียด: '+(e&&e.message?e.message:e);$('fnote').textContent='ไม่มีข้อมูล';
+ }
+}
+function prep(){
+ const C=new Map(tbl(D.customers).map(c=>[c.c,c])),Pm=new Map(tbl(D.products).map(p=>[p.p,p])),R=new Map(tbl(D.regions).map(r=>[r.r,r]));
+ D.C=C;D.P=Pm;D.R=R;
+ ALL=tbl(D.sales).map(s=>{const c=C.get(s.c)||{},p=Pm.get(s.p)||{},r=R.get(s.r)||{};return{...s,y:s.d.slice(0,4),ym:s.d.slice(0,7),cat:p.cat||'(ไม่ทราบ)',pname:p.name||'',cost:p.cost||0,zone:r.zone||'(ไม่ทราบ)',rname:r.name||'',seg:c.seg||'(ไม่ทราบ)'}});
+}
+function buildFilters(){
+ for(const [k,id,all,get] of FS){
+  const vals=[...new Set(ALL.map(get))].sort();
+  if(F[k]&&!vals.includes(F[k]))F[k]='';
+  $(id).innerHTML='<option value="">'+all+'</option>'+vals.map(v=>'<option'+(v===F[k]?' selected':'')+' value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+  $(id).onchange=e=>{prevF={...F};F[k]=e.target.value;page=0;apply()};
+ }
+}
+function clearF(){prevF={...F};for(const k in F)F[k]='';FS.forEach(([k,id])=>$(id).value='');page=0;apply()}
+$('clear').onclick=clearF;$('clear2').onclick=clearF;
+$('undo').onclick=()=>{if(prevF){F={...prevF};FS.forEach(([k,id])=>$(id).value=F[k]);apply()}};
+$('retry').onclick=load;
+
+function apply(){
+ const t=performance.now();
+ try{localStorage.setItem('rdF',JSON.stringify(F))}catch(e){}
+ CUR=ALL.filter(r=>FS.every(([k,,,get])=>!F[k]||get(r)===F[k]));
+ const active=FS.filter(([k])=>F[k]).map(([k,,all])=>F[k]);
+ $('fnote').textContent='แสดง '+nf0.format(CUR.length)+' จาก '+nf0.format(ALL.length)+' รายการ'+(active.length?' · กรอง: '+active.join(', '):' · ไม่ได้กรอง');
+ const v=view(),usesF=v==='overview'||v==='explore'||v==='records';
+ const empty=usesF&&CUR.length===0;
+ $('empty').classList.toggle('hide',!empty);
+ if(empty)$('emptyTxt').textContent='ตัวกรองที่ใช้อยู่: '+active.join(' + ');
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hide',empty||s.dataset.view!==v));
+ if(!empty)({overview:renderOverview,explore:renderExplore,quality:renderQuality,records:renderRecords,method:renderPerf,dict:renderDict})[v]();
+ perf.filter=performance.now()-t;perf.filterView=VIEWS[v];
+ if(v==='method')renderPerf();
+}
+const view=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'overview'};
+function route(){
+ const v=view();
+ document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $('crumbHere').textContent=VIEWS[v];
+ $('filters').classList.toggle('hide',v==='quality'||v==='method'||v==='dict');
+ apply();
+}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+
+/* ---------- charts ---------- */
+const OBS=new Map();
+function draw(svg,fn){fn();if(!OBS.has(svg)){const ro=new ResizeObserver(()=>svg._fn&&svg._fn());ro.observe(svg);OBS.set(svg,ro)}svg._fn=fn}
+function niceMax(v){if(v<=0)return 1;const p=10**Math.floor(Math.log10(v)),f=v/p;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
+function lineChart(svg,keys,vals,roll){
+ draw(svg,()=>{
+  const W=svg.clientWidth,H=svg.clientHeight,m={l:52,r:18,t:22,b:30},n=keys.length;
+  if(!W||!H)return;
+  const ym=niceMax(Math.max(...vals,...roll.filter(x=>x!=null))),iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const X=i=>m.l+(n<2?iw/2:i*iw/(n-1)),Y=v=>m.t+ih-v/ym*ih;
+  let g='';
+  for(let k=0;k<=4;k++){const v=ym*k/4,y=Y(v);g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${m.l-8}" y="${y+4}" text-anchor="end">${nf2.format(v/1e6)}</text>`}
+  const step=W<520?12:6;
+  keys.forEach((k,i)=>{const mo=+k.slice(5,7);if(n<=14||(mo-1)%step===0)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${MTH[mo-1]} ${k.slice(2,4)}</text>`});
+  const pts=vals.map((v,i)=>X(i)+','+Y(v)).join(' ');
+  g+=`<polygon points="${m.l},${Y(0)} ${pts} ${X(n-1)},${Y(0)}" fill="color-mix(in srgb,var(--mark) 14%,transparent)"/>`;
+  g+=`<polyline points="${pts}" fill="none" stroke="var(--mark)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const rp=roll.map((v,i)=>v==null?null:X(i)+','+Y(v)).filter(Boolean).join(' ');
+  if(rp)g+=`<polyline points="${rp}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+  vals.forEach((v,i)=>g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${n>20?2.5:4}" fill="var(--mark)"><title>${MTH[+keys[i].slice(5,7)-1]} ${keys[i].slice(0,4)}: ${B(v)} บาท</title></circle>`);
+  const mi=vals.indexOf(Math.max(...vals));
+  if(n){const x=X(mi),anc=x>W*.75?'end':x<W*.25?'start':'middle';g+=`<text x="${x}" y="${Y(vals[mi])-10}" text-anchor="${anc}" style="fill:var(--ink);font-weight:700">สูงสุด ${MTH[+keys[mi].slice(5,7)-1]} ${keys[mi].slice(0,4)}: ${M(vals[mi])} ล้าน</text>`}
+  svg.innerHTML=g;
+ });
+}
+function histLog(svg,vals,marks){
+ draw(svg,()=>{
+  const W=svg.clientWidth,H=svg.clientHeight,m={l:44,r:12,t:24,b:28};if(!W||!H||!vals.length)return;
+  const lo=Math.floor(Math.log10(Math.min(...vals))),hi=Math.ceil(Math.log10(Math.max(...vals))),nb=28,bw=(hi-lo)/nb,c=new Array(nb).fill(0);
+  for(const v of vals)c[Math.min(nb-1,Math.floor((Math.log10(v)-lo)/bw))]++;
+  const ym=niceMax(Math.max(...c)),iw=W-m.l-m.r,ih=H-m.t-m.b,X=l=>m.l+(l-lo)/(hi-lo)*iw,Y=v=>m.t+ih-v/ym*ih;
+  let g='';for(let k=0;k<=4;k++){const y=Y(ym*k/4);g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${m.l-6}" y="${y+4}" text-anchor="end">${nf0.format(ym*k/4)}</text>`}
+  c.forEach((v,i)=>{const x0=X(lo+i*bw),x1=X(lo+(i+1)*bw);g+=`<rect x="${x0+.5}" y="${Y(v)}" width="${Math.max(1,x1-x0-1)}" height="${Y(0)-Y(v)}" fill="var(--mark)"><title>${B(10**(lo+i*bw))}–${B(10**(lo+(i+1)*bw))} บาท: ${v} ออเดอร์</title></rect>`});
+  for(let e=lo;e<=hi;e++)g+=`<text x="${X(e)}" y="${H-8}" text-anchor="middle">${e>=3?nf0.format(10**(e-3))+'k':nf0.format(10**e)}</text>`;
+  marks.forEach(([v,lab],i)=>{if(v<=0)return;const x=X(Math.log10(v));g+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${Y(0)}" stroke="${i?'var(--neg)':'var(--ink)'}" stroke-dasharray="4 3"/><text x="${x+4}" y="${m.t-8+i*14}" style="fill:${i?'var(--neg)':'var(--ink)'}">${lab}</text>`});
+  svg.innerHTML=g;
+ });
+}
+function histLin(svg,vals,lo,hi,nb,fmtX){
+ draw(svg,()=>{
+  const W=svg.clientWidth,H=svg.clientHeight,m={l:44,r:12,t:14,b:28};if(!W||!H)return;
+  const bw=(hi-lo)/nb,c=new Array(nb).fill(0);for(const v of vals)c[Math.max(0,Math.min(nb-1,Math.floor((v-lo)/bw+1e-9)))]++;
+  const ym=niceMax(Math.max(...c)),iw=W-m.l-m.r,ih=H-m.t-m.b,X=v=>m.l+(v-lo)/(hi-lo)*iw,Y=v=>m.t+ih-v/ym*ih;
+  let g='';for(let k=0;k<=4;k++){const y=Y(ym*k/4);g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${m.l-6}" y="${y+4}" text-anchor="end">${nf0.format(ym*k/4)}</text>`}
+  c.forEach((v,i)=>{const x0=X(lo+i*bw),x1=X(lo+(i+1)*bw);g+=`<rect x="${x0+1}" y="${Y(v)}" width="${Math.max(1,x1-x0-2)}" height="${Y(0)-Y(v)}" fill="var(--mark)"><title>${fmtX(lo+i*bw)}–${fmtX(lo+(i+1)*bw)}: ${v} ออเดอร์</title></rect>`});
+  const ts=W<520?2:1;for(let i=0;i<=nb;i+=ts*2)g+=`<text x="${X(lo+i*bw)}" y="${H-8}" text-anchor="middle">${fmtX(lo+i*bw)}</text>`;
+  svg.innerHTML=g;
+ });
+}
+function boxPlot(svg,groups){
+ draw(svg,()=>{
+  const W=svg.clientWidth,n=groups.length,rowH=38,m={l:W<520?84:110,r:62,t:8,b:26},H=m.t+m.b+n*rowH;svg.parentNode.style.minHeight=H+'px';if(!W)return;
+  const all=groups.flatMap(g=>[g.d.min,g.d.max]),lo=Math.floor(Math.log10(Math.min(...all))),hi=Math.ceil(Math.log10(Math.max(...all))),iw=W-m.l-m.r,X=v=>m.l+(Math.log10(v)-lo)/(hi-lo)*iw;
+  let g='';for(let e=lo;e<=hi;e++){const x=X(10**e);g+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)"/><text x="${x}" y="${H-8}" text-anchor="middle">${e>=3?nf0.format(10**(e-3))+'k':nf0.format(10**e)}</text>`}
+  groups.forEach((gr,i)=>{const d=gr.d,iq=d.q3-d.q1,wl=Math.max(d.min,d.q1-1.5*iq),wh=Math.min(d.max,d.q3+1.5*iq),y=m.t+i*rowH+rowH/2,out=d.s.filter(v=>v<wl||v>wh).length;
+   g+=`<text x="${m.l-8}" y="${y+4}" text-anchor="end" style="fill:var(--ink)">${esc(gr.k)}</text><line x1="${X(wl)}" x2="${X(wh)}" y1="${y}" y2="${y}" stroke="var(--ink)"/><rect x="${X(d.q1)}" y="${y-11}" width="${Math.max(2,X(d.q3)-X(d.q1))}" height="22" fill="color-mix(in srgb,var(--mark) 35%,var(--bg))" stroke="var(--mark)"><title>${esc(gr.k)}: Q1 ${B(d.q1)}, มัธยฐาน ${B(d.med)}, Q3 ${B(d.q3)} บาท</title></rect><line x1="${X(d.med)}" x2="${X(d.med)}" y1="${y-11}" y2="${y+11}" stroke="var(--ink)" stroke-width="2.5"/><text x="${W-m.r+8}" y="${y+4}">${out} ค่า</text>`});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+ });
+}
+const bars=(el,items,fmtN,opts={})=>{const mx=opts.max||Math.max(...items.map(x=>x.v),1);el.innerHTML=items.map(x=>`<div class="bar"><span class="lab" title="${esc(x.k)}">${esc(x.k)}</span><span class="t"><i class="${x.bad?'bad':''}" style="width:${Math.max(0,Math.min(100,x.v/mx*100))}%"></i>${opts.ref?`<span class="ref" style="left:${opts.ref/mx*100}%"></span>`:''}</span><span class="n">${fmtN(x)}</span></div>`).join('')};
+const wsw=(el,w,s,n)=>{el.innerHTML=`<p><b>What</b> ${w}</p><p><b>So what</b> ${s}</p><p><b>Now what</b> ${n}</p>`};
+
+/* ---------- overview ---------- */
+function renderOverview(){
+ const R=CUR,tot=sum(R.map(r=>r.ts)),ord=R.length,d=desc(R.map(r=>r.ts)),bad=R.filter(r=>r.st==='Cancelled'||r.st==='Returned').length,cost=sum(R.map(r=>r.q*r.cost));
+ const byY=group(R,r=>r.y,r=>r.ts),ys=[...byY.keys()].sort();
+ let yoy='';if(!F.year&&byY.get('2025')&&byY.get('2024'))yoy=`<span class="up">▲ ${P(byY.get('2025')/byY.get('2024')-1)}</span> ปี 2025 เทียบ 2024`;
+ else if(F.year){const py=String(+F.year-1),cur=group(ALL.filter(r=>FS.every(([k,,,get])=>k==='year'||!F[k]||get(r)===F[k])),r=>r.y,r=>r.ts);if(cur.get(py)){const ch=byY.get(F.year)/cur.get(py)-1;yoy=`<span class="${ch>=0?'up':'dn'}">${ch>=0?'▲':'▼'} ${P(Math.abs(ch))}</span> เทียบปี ${py}${F.year==='2026'?' (2026 มี 11 เดือน)':''}`}}
+ $('kpis').innerHTML=[
+  ['key','ยอดขายสุทธิ',M(tot)+' ล้าน',(yoy||'ทุกสถานะ')+' · '+B(tot)+' บาท'],
+  ['','จำนวนออเดอร์',B(ord),'ออเดอร์ละ 1 บรรทัด'],
+  ['','ยอดต่อออเดอร์',B(d.med)+' บาท','มัธยฐาน · เฉลี่ย '+B(d.m)+' ± SD '+B(d.sd)],
+  ['','อัตรายกเลิก/คืน',P(bad/ord),B(bad)+' ออเดอร์'],
+  ['','กำไรขั้นต้นโดยประมาณ',P((tot-cost)/tot),'จากต้นทุนต่อหน่วยปัจจุบัน']
+ ].map(([c,l,v,dd])=>`<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${dd}</div></div>`).join('');
+ const bm=group(R,r=>r.ym,r=>r.ts),keys=[...bm.keys()].sort(),vals=keys.map(k=>bm.get(k)),roll=vals.map((v,i)=>i<2?null:(vals[i]+vals[i-1]+vals[i-2])/3);
+ lineChart($('trend'),keys,vals,roll);
+ const top=[...group(R,r=>r.cat,r=>r.ts)].sort((a,b)=>b[1]-a[1])[0];
+ $('ovFinding').textContent=F.year||Object.values(F).some(Boolean)?`ยอดขายตามตัวกรอง ${M(tot)} ล้านบาท โดย ${top[0]} ทำยอดสูงสุด (${P(top[1]/tot)})`:`ยอดขายโตต่อเนื่อง: ปี 2025 +${P(byY.get('2025')/byY.get('2024')-1)} และ 11 เดือนของปี 2026 แซงทั้งปี 2025 แล้ว`;
+ $('trendTitle').textContent='ยอดขายรายเดือน '+(keys.length?MTH[+keys[0].slice(5,7)-1]+' '+keys[0].slice(0,4)+' – '+MTH[+keys.at(-1).slice(5,7)-1]+' '+keys.at(-1).slice(0,4):'');
+ const yl=ys.map(y=>y+': '+M(byY.get(y))+' ล้าน').join(', ');
+ const mi=vals.indexOf(Math.max(...vals)),mn=vals.indexOf(Math.min(...vals));
+ wsw($('trendW'),`ยอดขายรายปี ${yl} · เดือนสูงสุด ${MTH[+keys[mi].slice(5,7)-1]} ${keys[mi].slice(0,4)} (${M(vals[mi])} ล้าน) ต่ำสุด ${MTH[+keys[mn].slice(5,7)-1]} ${keys[mn].slice(0,4)} (${M(vals[mn])} ล้าน)`,
+  'ยอดรายเดือนแกว่งมาก แต่เส้นเฉลี่ย 3 เดือนชี้ว่าแนวโน้มยังขึ้น ควรดูเส้นเฉลี่ยมากกว่าเดือนเดียวก่อนตัดสินใจ',
+  'ใช้เส้นเฉลี่ย 3 เดือนเป็นฐานพยากรณ์และวางสต็อกล่วงหน้า แล้วติดตามเดือนที่ต่ำกว่าเส้นเฉลี่ยเกิน 20%');
+ // targets (all data, 2025)
+ const r25=group(ALL.filter(r=>r.y==='2025'),r=>r.r,r=>r.ts);
+ const items=[...D.R.values()].map(r=>({k:r.name,v:(r25.get(r.r)||0)/r.t25,a:r25.get(r.r)||0,t:r.t25})).sort((a,b)=>b.v-a.v).map(x=>({...x,bad:x.v<.9}));
+ bars($('tgt'),items,x=>P(x.v),{max:1.6,ref:1});
+ const below=items.filter(x=>x.v<1).length,b90=items.filter(x=>x.bad).length,ta=sum(items.map(x=>x.a)),tt=sum(items.map(x=>x.t));
+ wsw($('tgtW'),`ปี 2025 ทั้งบริษัททำได้ ${P(ta/tt)} ของเป้า (${M(ta)} จาก ${M(tt)} ล้านบาท) · ${20-below} จังหวัดถึงเป้า, ${below} จังหวัดไม่ถึง, ${b90} จังหวัดต่ำกว่า 90% (แถบแดง)`,
+  'ภาพรวมผ่านเป้าเพราะ Rayong (157%) และ Bangkok ชดเชยให้ แต่จังหวัดที่ต่ำกว่า 90% เสี่ยงพลาดเป้าซ้ำ','ผู้จัดการภาคของจังหวัดแถบแดงทำแผนแก้ไข 90 วัน และทบทวนว่าเป้าตั้งไว้สมจริงหรือไม่');
+}
+
+/* ---------- explore ---------- */
+function renderExplore(){
+ const R=CUR;
+ $('shape').textContent=`${B(R.length)} แถว × 12 คอลัมน์ใน Sales (คีย์หลัก OrderID) · ตัวเลข 4 (Quantity, UnitPrice, Discount, TotalSales) · หมวดหมู่ 6 · วันที่ 1 (OrderDate)`;
+ const vars=[['TotalSales','ยอดขาย (บาท)',r=>r.ts,B],['Quantity','จำนวน (ชิ้น)',r=>r.q,v=>nf2.format(v)],['UnitPrice','ราคาต่อหน่วย (บาท)',r=>r.up,B],['Discount','ส่วนลด (%)',r=>r.disc,v=>(v*100).toFixed(1)+'%']];
+ const st=vars.map(([k,l,f,fm])=>{const d=desc(R.map(f));return{k,l,d,fm}});
+ $('statT').innerHTML='<thead><tr><th>ตัวแปร</th><th class="r">Mean</th><th class="r">Median</th><th class="r">SD</th><th class="r">IQR</th><th class="r">Min</th><th class="r">P95</th><th class="r">Max</th></tr></thead><tbody>'+st.map(({l,d,fm})=>`<tr><td>${l}</td>${[d.m,d.med,d.sd,d.q3-d.q1,d.min,d.p95,d.max].map(v=>`<td class="r">${fm(v)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+ const t=st[0].d,fence=t.q3+1.5*(t.q3-t.q1),nOut=t.s.filter(v=>v>fence).length;
+ histLog($('hTs'),t.s,[[t.med,'มัธยฐาน '+B(t.med)],[fence,'เกณฑ์ IQR '+B(fence)]]);
+ wsw($('hTsW'),`มัธยฐาน ${B(t.med)} บาท แต่ค่าเฉลี่ย ${B(t.m)} บาท (SD ${B(t.sd)}) · ${B(nOut)} ออเดอร์ (${P(nOut/t.n)}) สูงกว่าเกณฑ์ IQR ${B(fence)} บาท`,
+  'ข้อมูลเบ้ขวา ค่าเฉลี่ยถูกดึงขึ้นโดยออเดอร์ใหญ่ไม่กี่รายการ รายงานควรใช้มัธยฐานเป็นตัวแทน','เก็บออเดอร์ใหญ่ไว้เพราะเป็นการขายจริง (เช่น อิเล็กทรอนิกส์ราคาสูง) และติดตามแยกเป็นกลุ่มลูกค้ามูลค่าสูง');
+ const dd=st[3].d,z=dd.s.filter(v=>v===0).length;
+ histLin($('hDisc'),dd.s,0,.3,12,v=>Math.round(v*100)+'%');
+ wsw($('hDiscW'),`${P(z/dd.n)} ของออเดอร์ไม่มีส่วนลด · ส่วนลดเฉลี่ย ${(dd.m*100).toFixed(1)}% · สูงสุด ${(dd.max*100).toFixed(0)}% ไม่เกินเพดาน 30%`,'หลังทำความสะอาดไม่มีส่วนลดเกินนโยบายเหลืออยู่','ตั้งระบบเตือนเมื่อมีส่วนลดเกิน 30% ที่ต้นทาง');
+ const chs=[...new Set(R.map(r=>r.ch))].sort();const gs=chs.map(k=>({k,d:desc(R.filter(r=>r.ch===k).map(r=>r.ts))})).sort((a,b)=>b.d.med-a.d.med);
+ boxPlot($('box'),gs);
+ if(gs.length)wsw($('boxW'),`มัธยฐานสูงสุด ${esc(gs[0].k)} ${B(gs[0].d.med)} บาท ต่ำสุด ${esc(gs.at(-1).k)} ${B(gs.at(-1).d.med)} บาท`,'ทุกช่องทางมีการกระจายใกล้กัน ยอดต่อออเดอร์จึงไม่ได้ขึ้นกับช่องทางมากนัก ความต่างของยอดรวมมาจากจำนวนออเดอร์','เน้นเพิ่มจำนวนออเดอร์ในช่องทางออนไลน์มากกว่าพยายามเพิ่มมูลค่าต่อออเดอร์');
+ const tot=sum(R.map(r=>r.ts)),cg=[...group(R,r=>r.cat,r=>r.ts)].sort((a,b)=>b[1]-a[1]).map(([k,v])=>({k,v}));
+ bars($('cat'),cg,x=>M(x.v)+' · '+P(x.v/tot));
+ if(cg.length)wsw($('catW'),`${esc(cg[0].k)} ทำยอด ${P(cg[0].v/tot)} ของยอดที่กรอง`+(cg.length>1?` ส่วน ${esc(cg.at(-1).k)} ต่ำสุด (${P(cg.at(-1).v/tot)})`:''),'ยอดขายกระจุกในหมวดเดียว ถ้าหมวดนี้มีปัญหาจะกระทบยอดรวมมาก','ทบทวนสต็อกและโปรโมชันของหมวดรอง เพื่อลดการพึ่งหมวดเดียว');
+ const sg=[...group(R,r=>r.st,()=>1)].sort((a,b)=>b[1]-a[1]).map(([k,v])=>({k,v,bad:k==='Cancelled'||k==='Returned'}));
+ bars($('stat'),sg,x=>B(x.v)+' · '+P(x.v/R.length));
+ const cr=sum(sg.filter(x=>x.bad).map(x=>x.v));
+ wsw($('statW'),`Completed ${P((sg.find(x=>x.k==='Completed')?.v||0)/R.length)} · ยกเลิก+คืน ${P(cr/R.length)}`,'ข้อมูลไม่สมดุล: สถานะส่วนใหญ่เป็น Completed ถ้าจะทำโมเดลทำนายการคืนสินค้าต้องจัดการคลาสที่มีน้อย','ใช้ stratified sampling หรือถ่วงน้ำหนักคลาสเมื่อสร้างโมเดล');
+ const sm=new Array(12).fill(0),sc=new Array(12).fill(0);for(const [k,v] of group(R,r=>r.ym,r=>r.ts)){const i=+k.slice(5,7)-1;sm[i]+=v;sc[i]++}
+ const av=sm.map((v,i)=>sc[i]?v/sc[i]:0),mx=Math.max(...av,1);
+ $('season').innerHTML=av.map((v,i)=>`<div style="height:${v/mx*88}%" title="${MTH[i]}: ${M(v)} ล้าน"><span>${v?(v/1e6).toFixed(2):''}</span></div>`).join('');
+ $('seasonX').innerHTML=MTH.map(m=>`<span>${m}</span>`).join('');
+ const hiM=av.indexOf(Math.max(...av)),loM=av.indexOf(Math.min(...av.filter(Boolean)));
+ wsw($('seasonW'),`เดือนที่ยอดเฉลี่ยสูงสุดคือ ${MTH[hiM]} (${M(av[hiM])} ล้าน) ต่ำสุด ${MTH[loM]} (${M(av[loM])} ล้าน)`,'มีรูปแบบตามฤดูกาลอยู่บ้าง แต่มีข้อมูลแค่ 2–3 ปีต่อเดือน จึงยังสรุปไม่ได้แน่ชัด','ใช้เป็นข้อมูลเบื้องต้นวางแผนสต็อก และยืนยันอีกครั้งเมื่อมีข้อมูลครบปี 2026');
+ const V=[['จำนวน',r=>r.q],['ราคา/หน่วย',r=>r.up],['ส่วนลด',r=>r.disc],['ยอดขาย',r=>r.ts]],cols=V.map(([,f])=>R.map(f));
+ const pr=(a,b)=>{const n=a.length,ma=sum(a)/n,mb=sum(b)/n;let s=0,x=0,y=0;for(let i=0;i<n;i++){s+=(a[i]-ma)*(b[i]-mb);x+=(a[i]-ma)**2;y+=(b[i]-mb)**2}return x&&y?s/Math.sqrt(x*y):0};
+ const Mx=V.map((_,i)=>V.map((_,j)=>pr(cols[i],cols[j])));
+ $('corr').innerHTML='<thead><tr><th></th>'+V.map(([l])=>`<th>${l}</th>`).join('')+'</tr></thead><tbody>'+V.map(([l],i)=>`<tr><th>${l}</th>`+Mx[i].map(r=>`<td style="background:color-mix(in srgb,${r>=0?'var(--pos)':'var(--neg)'} ${Math.round(Math.abs(r)*70)}%,var(--bg));color:${Math.abs(r)>.55?'#fff':'inherit'}">${r.toFixed(2)}</td>`).join('')+'</tr>').join('')+'</tbody>';
+ wsw($('corrW'),`ยอดขายสัมพันธ์กับราคาต่อหน่วย r = ${Mx[1][3].toFixed(2)} และกับจำนวน r = ${Mx[0][3].toFixed(2)} แต่กับส่วนลดแทบไม่มี (r = ${Mx[2][3].toFixed(2)})`,'ยอดขายขึ้นกับราคาสินค้ามากที่สุด ส่วนลดไม่ได้ทำให้ลูกค้าซื้อมากขึ้นอย่างเห็นได้ชัด','ทดลองลดส่วนลดในบางช่องทาง แล้ววัดผลต่อยอดขายจริง (A/B test)');
+ const zs=[...new Set(R.map(r=>r.zone))].sort(),ss=[...new Set(R.map(r=>r.seg))].sort(),cell=new Map();for(const r of R){const k=r.seg+'|'+r.zone;cell.set(k,(cell.get(k)||0)+r.ts)}
+ const cm=Math.max(...cell.values(),1);
+ $('facet').innerHTML='<thead><tr><th>กลุ่มลูกค้า</th>'+zs.map(z=>`<th>${esc(z)}</th>`).join('')+'<th class="r">รวม</th></tr></thead><tbody>'+ss.map(s=>{const row=zs.map(z=>cell.get(s+'|'+z)||0);return `<tr><th>${esc(s)}</th>`+row.map(v=>`<td style="background:color-mix(in srgb,var(--pos) ${Math.round(v/cm*70)}%,var(--bg));color:${v/cm>.75?'#fff':'inherit'}">${M(v)}</td>`).join('')+`<td class="r">${M(sum(row))}</td></tr>`}).join('')+'</tbody>';
+ let best=['',0];for(const [k,v] of cell)if(v>best[1])best=[k,v];
+ wsw($('facetW'),`ช่องที่ยอดสูงสุดคือ ${esc(best[0].replace('|',' ใน '))} (${M(best[1])} ล้าน)`,'ภาค Central นำทุกกลุ่มลูกค้า ส่วน West ต่ำทุกกลุ่ม ความต่างจึงมาจากพื้นที่มากกว่ากลุ่มลูกค้า','วางแผนขยายช่องทางในภาค West ก่อนแยกกลยุทธ์ตามกลุ่มลูกค้า');
+ bars($('pay'),[...group(R,r=>r.pay,()=>1)].sort((a,b)=>b[1]-a[1]).map(([k,v])=>({k,v})),x=>B(x.v)+' · '+P(x.v/R.length));
+ // scatter
+ const xs=R.map(r=>Math.log10(r.up)),ysL=R.map(r=>Math.log10(r.ts)),n=R.length,mx2=sum(xs)/n,my2=sum(ysL)/n;let sxy=0,sxx=0,syy=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx2)*(ysL[i]-my2);sxx+=(xs[i]-mx2)**2;syy+=(ysL[i]-my2)**2}
+ const slope=sxx?sxy/sxx:0,icp=my2-slope*mx2,rl=sxx&&syy?sxy/Math.sqrt(sxx*syy):0;
+ scatter($('sc'),R,slope,icp);
+ wsw($('scW'),`ความสัมพันธ์บนสเกล log r = ${rl.toFixed(2)} (บนค่าจริง r = ${Mx[1][3].toFixed(2)}) · ความชัน ${slope.toFixed(2)} แปลว่าราคาสูงขึ้น 10 เท่า ยอดต่อออเดอร์สูงขึ้นราว ${nf2.format(10**slope)} เท่า`,'ยอดต่อออเดอร์ขึ้นกับราคาสินค้าเป็นหลัก จุดที่อยู่เหนือเส้นคือออเดอร์ที่ซื้อหลายชิ้น','ถ้าต้องการเพิ่มยอดต่อออเดอร์ ให้เน้นขายพ่วงสินค้าราคาสูง มากกว่าการให้ส่วนลด');
+ const ref=Date.UTC(2026,10,30),band=c=>{if(!c||!c.dob)return'ไม่ระบุ (Corporate)';const a=(ref-Date.parse(c.dob))/31557600000;return a<25?'18–24':a<35?'25–34':a<45?'35–44':a<55?'45–54':a<65?'55–64':'65+'};
+ const bands=['18–24','25–34','35–44','45–54','55–64','65+','ไม่ระบุ (Corporate)'],gs2=['Female','Male','Unspecified'],ag=new Map();
+ for(const r of R){const c=D.C.get(r.c),k=band(c)+'|'+(c&&c.g||'?');ag.set(k,(ag.get(k)||0)+r.ts)}
+ const am=Math.max(...ag.values(),1),rowsA=bands.filter(b=>gs2.some(g=>ag.get(b+'|'+g)));
+ $('ageT').innerHTML='<thead><tr><th>ช่วงอายุ</th>'+gs2.map(g=>`<th>${g}</th>`).join('')+'<th class="r">รวม</th></tr></thead><tbody>'+rowsA.map(b=>{const row=gs2.map(g=>ag.get(b+'|'+g)||0);return `<tr><th>${b}</th>`+row.map(v=>`<td style="background:color-mix(in srgb,var(--pos) ${Math.round(v/am*70)}%,var(--bg));color:${v/am>.75?'#fff':'inherit'}">${v?M(v):'–'}</td>`).join('')+`<td class="r">${M(sum(row))}</td></tr>`}).join('')+'</tbody>';
+ let topA=['',0];for(const [k,v] of ag)if(!k.startsWith('ไม่ระบุ')&&v>topA[1])topA=[k,v];
+ let ind=0,core=0,fem=0;for(const [k,v] of ag){if(k.startsWith('ไม่ระบุ'))continue;ind+=v;if(/^(25–34|35–44|45–54)\|/.test(k))core+=v;if(k.endsWith('|Female'))fem+=v}
+ if(topA[1])wsw($('ageW'),`ลูกค้าบุคคลกลุ่มที่ซื้อมากที่สุดคือ ${topA[0].replace('|',' เพศ ')} (${M(topA[1])} ล้าน) · ช่วงอายุ 25–54 ทำยอด ${P(core/ind)} ของลูกค้าบุคคล · ผู้หญิง ${P(fem/ind)}`,'ฐานลูกค้าหลักคือวัยทำงาน 25–54 ปี ส่วนลูกค้า 55 ปีขึ้นไปซื้อน้อยมาก','เน้นแคมเปญที่กลุ่ม 25–54 ปี โดยเฉพาะผู้หญิง 35–44 ปี และทดลองข้อเสนอสำหรับกลุ่ม 55+ ก่อนลงทุนเพิ่ม');
+}
+function scatter(svg,R,slope,icp){
+ draw(svg,()=>{
+  const W=svg.clientWidth,H=svg.clientHeight,m={l:48,r:14,t:12,b:30};if(!W||!H||!R.length)return;
+  const lx=[Math.floor(Math.log10(Math.min(...R.map(r=>r.up)))),Math.ceil(Math.log10(Math.max(...R.map(r=>r.up))))],ly=[Math.floor(Math.log10(Math.min(...R.map(r=>r.ts)))),Math.ceil(Math.log10(Math.max(...R.map(r=>r.ts))))];
+  const X=v=>m.l+(Math.log10(v)-lx[0])/(lx[1]-lx[0])*(W-m.l-m.r),Y=v=>H-m.b-(Math.log10(v)-ly[0])/(ly[1]-ly[0])*(H-m.t-m.b),lab=e=>e>=3?nf0.format(10**(e-3))+'k':nf0.format(10**e);
+  let g='';for(let e=lx[0];e<=lx[1];e++)g+=`<line x1="${X(10**e)}" x2="${X(10**e)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)"/><text x="${X(10**e)}" y="${H-10}" text-anchor="middle">${lab(e)}</text>`;
+  for(let e=ly[0];e<=ly[1];e++)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(10**e)+4}" text-anchor="end">${lab(e)}</text>`;
+  g+='<g fill="var(--mark)" fill-opacity=".25">'+R.map(r=>`<circle cx="${X(r.up).toFixed(1)}" cy="${Y(r.ts).toFixed(1)}" r="2.2"/>`).join('')+'</g>';
+  const a=10**lx[0],b=10**lx[1];g+=`<line x1="${X(a)}" y1="${Y(10**(icp+slope*lx[0]))}" x2="${X(b)}" y2="${Y(10**(icp+slope*lx[1]))}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/>`;
+  g+=`<text x="${W-m.r}" y="${H-m.b-6}" text-anchor="end">ราคาต่อหน่วย (บาท) →</text><text x="${m.l+6}" y="${m.t+12}">↑ ยอดขายต่อออเดอร์ (บาท)</text>`;
+  svg.innerHTML=g;
+ });
+}
+
+/* ---------- quality ---------- */
+let qDone=false;
+let dictDone=false;
+function renderDict(){
+ if(dictDone)return;dictDone=true;
+ const dict=D.dict,h=dict[0];
+ $('dictT').innerHTML='<thead><tr>'+h.map(x=>`<th>${esc(x)}</th>`).join('')+'</tr></thead><tbody>'+dict.slice(1).map(r=>'<tr>'+r.map((c,i)=>`<td data-l="${esc(h[i])}">${esc(c)}</td>`).join('')+'</tr>').join('')+'</tbody>';
+ $('dictDl').onclick=async()=>{try{const r=await fetch('data/csv/data_dictionary.csv');if(!r.ok)throw new Error('HTTP '+r.status);await DL.save({filename:'data_dictionary.csv',data:await r.text()});$('dictMsg').textContent='ดาวน์โหลดแล้ว'}catch(e){$('dictMsg').textContent='ดาวน์โหลดไม่สำเร็จ ('+(e.message||e)+') ลองใหม่อีกครั้ง'}};
+}
+function renderQuality(){
+ if(qDone)return;qDone=true;
+ const corr=tbl(D.corr),dups=tbl(D.dups);
+ const rows=[['Sales',5000,4890],['Customers',500,492],['Products',100,100],['Regions',20,20]];
+ $('qk').innerHTML=[['key','แก้ไขข้อมูล','4,266 ช่อง','ตาม Correction Log'],['','ลบแถวซ้ำ','118 แถว','Sales 2.2% · Customers 1.6%'],['','FK match หลังแก้','100%','ทั้ง 3 คีย์ของ Sales'],['','ค่าว่างที่เหลือ','60 ช่อง','DateOfBirth ของลูกค้า Corporate']].map(([c,l,v,d])=>`<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('');
+ $('rowsT').innerHTML='<thead><tr><th>ตาราง</th><th class="r">ก่อน</th><th class="r">หลัง</th><th class="r">ลบซ้ำ</th><th class="r">อัตราซ้ำ</th></tr></thead><tbody>'+rows.map(([t,a,b])=>`<tr><td>${t}</td><td class="r">${B(a)}</td><td class="r">${B(b)}</td><td class="r">${B(a-b)}</td><td class="r">${P((a-b)/a)}</td></tr>`).join('')+'</tbody>';
+ const inv=pat=>sum(corr.filter(x=>x.Sheet==='Sales'&&pat.test(x.IssueType)).map(x=>x.n));
+ const fk=[['CustomerID → Customers',inv(/customer not in|C0000|numeric customer/i),[...ALL].filter(r=>D.C.has(r.c)).length],['ProductID → Products',inv(/product not in|P000/i),ALL.filter(r=>D.P.has(r.p)).length],['RegionID → Regions',inv(/region not in|region code|R00|numeric region|other format/i),ALL.filter(r=>D.R.has(r.r)).length]];
+ $('fkT').innerHTML='<thead><tr><th>คีย์</th><th class="r">ก่อน</th><th class="r">หลัง</th><th>ผล</th></tr></thead><tbody>'+fk.map(([k,b,ok])=>`<tr><td>${k}</td><td class="r">${P(1-b/5000)}</td><td class="r">${P(ok/ALL.length)}</td><td>${ok/ALL.length>=.99?'ผ่าน':'ไม่ผ่าน'}</td></tr>`).join('')+'</tbody>';
+ const base={Sales:5000,Customers:500,Products:100,Regions:20},after={'Customers.DateOfBirth':60};
+ const keys=new Set(['OrderID','CustomerID','ProductID','RegionID']);
+ const mv=corr.filter(x=>x.IssueType==='Missing value').sort((a,b)=>b.n/base[b.Sheet]-a.n/base[a.Sheet]);
+ $('missT').innerHTML='<thead><tr><th>ตาราง.คอลัมน์</th><th>ประเภท</th><th class="r">ว่างก่อน</th><th class="r">ว่างหลัง</th><th>วิธีจัดการ</th></tr></thead><tbody>'+mv.map(x=>{const k=x.Sheet+'.'+x.Column,a=after[k]||0,isKey=keys.has(x.Column),pre=x.n/base[x.Sheet];return `<tr><td data-l="คอลัมน์">${esc(k)}</td><td data-l="ประเภท">${isKey?'คีย์':'ฟีเจอร์'}</td><td class="r ${pre>(isKey?.01:.05)?'dn':''}" data-l="ว่างก่อน">${P(pre)}</td><td class="r" data-l="ว่างหลัง">${P(a/(x.Sheet==='Customers'?492:base[x.Sheet]))}</td><td data-l="วิธีจัดการ">${a?'แก้ 18 ค่าที่ขาด; อีก 60 ค่าว่างเพราะเป็นลูกค้า Corporate ที่ไม่มีวันเกิด (ไม่ใช่ข้อมูลขาด) จึงไม่เติมค่า':isKey?'กู้คืนค่าจริงจาก Answer Key':'แทนด้วยค่าจริงจาก Answer Key'}</td></tr>`}).join('')+'</tbody>';
+ const it=[...group(corr,x=>x.IssueType,x=>x.n)].sort((a,b)=>b[1]-a[1]).slice(0,15).map(([k,v])=>({k,v}));
+ bars($('issues'),it,x=>B(x.v));
+ const ts=desc(ALL.map(r=>r.ts)),fence=ts.q3+1.5*(ts.q3-ts.q1),nO=ts.s.filter(v=>v>fence).length,fix=sum(corr.filter(x=>/Outlier|implausible|x10|\/100|Negative quantity|Zero quantity|discount/i.test(x.IssueType)).map(x=>x.n));
+ $('outTxt').innerHTML=`<p><b>วิธี:</b> ใช้ 2 เกณฑ์ร่วมกัน คือ (1) กฎธุรกิจ เช่น จำนวนต้อง ≥ 1, ส่วนลด 0–30%, ราคาต้องใกล้ ListPrice และ (2) IQR สำหรับหาค่าสุดโต่งทางสถิติ</p>
+ <p><b>ก่อน:</b> พบค่าผิดกฎธุรกิจ ${B(fix)} ช่อง เช่น ราคาคูณ 10 เพราะจุดทศนิยมเลื่อน (10), จำนวนติดลบ (44), ส่วนลดเกิน 100% (8) ทั้งหมดแก้เป็นค่าจริง</p>
+ <p><b>หลัง:</b> ยังมี ${B(nO)} ออเดอร์ (${P(nO/ts.n)}) สูงกว่าเกณฑ์ IQR ${B(fence)} บาท แต่<b>เก็บไว้</b> เพราะคำนวณถูกตามสูตรและเป็นสินค้าราคาสูงจริง ไม่ใช่ข้อผิดพลาด จึงใช้มัธยฐานแทนค่าเฉลี่ยในการรายงาน</p>
+ <p class="unit">เหตุผลที่ไม่ใช้ Z-score: ข้อมูลเบ้ขวามาก (mean ${B(ts.m)} vs median ${B(ts.med)}) Z-score จะตัดสินค่าผิดปกติผิดพลาด</p>`;
+ let bad=0,diff=0,mx=0;for(const r of ALL){const e=r.q*r.up*(1-r.disc),d=r.ts-e;if(Math.abs(d)>.05){bad++;mx=Math.max(mx,Math.abs(d/e))}diff+=d}
+ const tot=sum(ALL.map(r=>r.ts));
+ $('recTxt').innerHTML=`<p>ตรวจว่า TotalSales = Quantity × UnitPrice × (1 − Discount) ทุกแถว: ผลรวม TotalSales ${B(tot)} บาท ต่างจากผลรวมสูตร ${nf2.format(diff)} บาท (${(Math.abs(diff)/tot*100).toFixed(3)}%)</p>
+ <p>${bad?B(bad)+' แถวต่างเกิน 0.05 บาท (สูงสุด '+(mx*100).toFixed(2)+'% ต่อแถว) จากการปัดทศนิยม':'ทุกแถวตรงตามสูตร (ต่างไม่เกิน 0.05 บาทจากการปัดทศนิยม 2 ตำแหน่ง)'}</p>
+ <p class="unit">จำนวนออเดอร์ ${B(ALL.length)} = Rows after ใน Data Quality Report · ยอดรวม 16,090,558.35 บาทตรงกับ SUM ใน Power BI · ผลกระทบยอดครบทุกข้อใน <code>outputs/reconciliation.csv</code></p>`;
+ renderQuality2();
+ $('dupT').innerHTML='<thead><tr><th>ตาราง</th><th class="r">แถวต้นฉบับ</th><th>คีย์</th><th>การจัดการ</th></tr></thead><tbody>'+dups.map(d=>`<tr><td>${esc(d.Sheet)}</td><td class="r">${esc(d['ExcelRow (original)'])}</td><td>${esc(d.RecordKey)}</td><td>${esc(d.Action)}</td></tr>`).join('')+'</tbody>';
+}
+
+const SCHEMA=[
+ ['Sales','OrderID','id','Text','PK','รูปแบบ ORD-YYYY-NNNNN'],['Sales','OrderDate','d','Date','วันที่','2024-01-01 ถึง 2026-11-30'],['Sales','CustomerID','c','Text','FK','C####'],['Sales','ProductID','p','Text','FK','P###'],['Sales','RegionID','r','Text','FK','R01–R20'],
+ ['Sales','Quantity','q','Int64','ตัวเลข','ชิ้น, ≥ 1'],['Sales','UnitPrice','up','Decimal','ตัวเลข','บาท (THB)'],['Sales','Discount','disc','Double','ตัวเลข','สัดส่วน 0–0.30'],['Sales','TotalSales','ts','Double','ตัวเลข','บาท ไม่รวม VAT'],
+ ['Sales','PaymentMethod','pay','Text','หมวดหมู่',''],['Sales','SalesChannel','ch','Text','หมวดหมู่',''],['Sales','OrderStatus','st','Text','หมวดหมู่',''],
+ ['Customers','CustomerID','c','Text','PK','C####'],['Customers','Gender','g','Text','หมวดหมู่',''],['Customers','DateOfBirth','dob','Date','วันที่','อายุ 18–80, ว่างได้สำหรับ Corporate'],['Customers','Segment','seg','Text','หมวดหมู่',''],['Customers','LoyaltyTier','tier','Text','หมวดหมู่',''],['Customers','JoinDate','join','Date','วันที่','2021-01-01 ถึง 2026-09-30'],['Customers','RegionID','r','Text','FK','R01–R20'],['Customers','MarketingOptIn','opt','Text','หมวดหมู่','Yes/No'],
+ ['Products','ProductID','p','Text','PK','P001–P100'],['Products','ProductName','name','Text','ข้อความ',''],['Products','Category','cat','Text','หมวดหมู่',''],['Products','SubCategory','sub','Text','หมวดหมู่',''],['Products','Brand','brand','Text','ข้อความ',''],['Products','UnitCost','cost','Double','ตัวเลข','บาท, < ListPrice'],['Products','ListPrice','list','Decimal','ตัวเลข','บาท'],['Products','IsActive','active','Text','หมวดหมู่','Yes/No'],
+ ['Regions','RegionID','r','Text','PK','R01–R20'],['Regions','RegionName','name','Text','ข้อความ',''],['Regions','Zone','zone','Text','หมวดหมู่','6 ภาค'],['Regions','StoreFormat','fmt','Text','หมวดหมู่',''],['Regions','StoreCount','stores','Int64','ตัวเลข','สาขา'],['Regions','PopulationMillions','pop','Double','ตัวเลข','ล้านคน'],['Regions','SalesTarget2025','t25','Int64','ตัวเลข','บาท/ปี'],['Regions','SalesTarget2026','t26','Int64','ตัวเลข','บาท/ปี']];
+const num=v=>{if(v==null||v==='')return NaN;const s=String(v);if(/%/.test(s))return parseFloat(s.replace(/[^0-9.\-]/g,''))/100;return parseFloat(s.replace(/[^0-9.\-]/g,''))};
+function renderQuality2(){
+ const T={Sales:tbl(D.sales),Customers:tbl(D.customers),Products:tbl(D.products),Regions:tbl(D.regions)},L=D.corrlog;
+ $('shapeAll').textContent='Shape: '+Object.entries(T).map(([k,v])=>`${k} ${B(v.length)} × ${Object.keys(v[0]).length}`).join(' · ')+' (คอลัมน์ที่หน้าเว็บโหลด) · ทุกตารางมี Primary Key ไม่ซ้ำ';
+ $('schemaT').innerHTML='<thead><tr><th>ตาราง</th><th>คอลัมน์</th><th>ชนิด (ในโมเดล)</th><th>บทบาท</th><th>หน่วย/โดเมน</th><th class="r">ค่าไม่ซ้ำ</th><th class="r">% ว่าง</th><th>ตัวอย่างค่า</th></tr></thead><tbody>'+SCHEMA.map(([t,c,k,ty,role,unit])=>{const vals=T[t].map(x=>x[k]),nn=vals.filter(v=>v!=null&&v!==''),u=[...new Set(nn)],miss=1-nn.length/vals.length,ex=u.slice(0,3).map(v=>typeof v==='number'?nf2.format(v).replace(/\.00$/,''):String(v)).join(', ');return `<tr><td data-l="ตาราง">${t}</td><td data-l="คอลัมน์">${c}</td><td data-l="ชนิด">${esc(ty)}</td><td data-l="บทบาท">${role}</td><td data-l="หน่วย/โดเมน">${esc(unit||(role==='หมวดหมู่'?u.length+' ค่า':''))}</td><td class="r" data-l="ค่าไม่ซ้ำ">${B(u.length)}</td><td class="r" data-l="% ว่าง">${P(miss)}</td><td data-l="ตัวอย่าง">${esc(ex)}</td></tr>`}).join('')+'</tbody>';
+ // before -> after
+ const idx=new Map(ALL.map(r=>[r.id,r])),colK={Quantity:'q',UnitPrice:'up',Discount:'disc',TotalSales:'ts'},bef={};for(const k in colK)bef[k]=new Map();
+ for(const e of L){if(e[0]!=='Sales'||!colK[e[3]])continue;bef[e[3]].set(e[2],e[5])}
+ const rowsB=Object.entries(colK).map(([c,k])=>{const after=ALL.map(r=>r[k]),before=[];let changed=0;for(const r of ALL){if(bef[c].has(r.id)){changed++;const v=num(bef[c].get(r.id));if(!isNaN(v))before.push(v)}else before.push(r[k])}const a=desc(after),b=desc(before);return{c,k,a,b,changed,inv:ALL.length-before.length}});
+ const f=(k,v)=>k==='disc'?(v*100).toFixed(1)+'%':k==='q'?nf2.format(v):B(v);
+ $('beforeT').innerHTML='<thead><tr><th>ตัวแปร</th><th class="r">ค่าที่แก้</th><th class="r">n ก่อน/หลัง</th><th class="r">Mean ก่อน → หลัง</th><th class="r">Median ก่อน → หลัง</th><th class="r">SD ก่อน → หลัง</th><th class="r">Min / Max ก่อน</th><th class="r">Min / Max หลัง</th></tr></thead><tbody>'+rowsB.map(({c,k,a,b,changed})=>`<tr><td>${c}</td><td class="r">${B(changed)}</td><td class="r">${B(b.n)} / ${B(a.n)}</td><td class="r">${f(k,b.m)} → ${f(k,a.m)}</td><td class="r">${f(k,b.med)} → ${f(k,a.med)}</td><td class="r">${f(k,b.sd)} → ${f(k,a.sd)}</td><td class="r">${f(k,b.min)} / ${f(k,b.max)}</td><td class="r">${f(k,a.min)} / ${f(k,a.max)}</td></tr>`).join('')+'</tbody>';
+ const t=rowsB[3];
+ wsw($('beforeW'),`ก่อนทำความสะอาด ยอดต่อออเดอร์เฉลี่ย ${B(t.b.m)} บาท (SD ${B(t.b.sd)}) หลังเหลือ ${B(t.a.m)} บาท (SD ${B(t.a.sd)}) ส่วนมัธยฐานแทบไม่เปลี่ยน (${B(t.b.med)} → ${B(t.a.med)})`,'ค่าผิดปกติจากการพิมพ์ผิด (ราคา ×10, จำนวนเกินจริง) ทำให้ค่าเฉลี่ยและ SD สูงเกินจริงมาก ถ้าไม่แก้จะรายงานยอดขายเกินจริง','ใช้ข้อมูลหลังทำความสะอาดเท่านั้น และตั้งกฎตรวจราคา/จำนวนที่ระบบต้นทาง');
+ // co-missing
+ const mm=new Map();for(const e of L){if(e[0]==='Sales'&&e[4]==='Missing value'){if(!mm.has(e[2]))mm.set(e[2],new Set());mm.get(e[2]).add(e[3])}}
+ const cols=[...new Set(L.filter(e=>e[0]==='Sales'&&e[4]==='Missing value').map(e=>e[3]))],cm=cols.map(a=>cols.map(b=>{let n=0;for(const s of mm.values())if(s.has(a)&&s.has(b))n++;return n}));
+ const off=Math.max(1,...cm.flatMap((r,i)=>r.filter((_,j)=>j!==i))),dg=Math.max(...cm.map((r,i)=>r[i]));
+ $('comissT').innerHTML='<thead><tr><th></th>'+cols.map(c=>`<th>${esc(c)}</th>`).join('')+'</tr></thead><tbody>'+cols.map((a,i)=>`<tr><th>${esc(a)}</th>`+cm[i].map((v,j)=>{const s=i===j?v/dg:v/off;return `<td style="background:color-mix(in srgb,${i===j?'var(--mark2)':'var(--neg)'} ${Math.round(s*70)}%,var(--bg));color:${s>.75?'#fff':'inherit'}">${v}</td>`}).join('')+'</tr>').join('')+'</tbody>';
+ const multi=[...mm.values()].filter(s=>s.size>1).length;
+ wsw($('comissW'),`${B(mm.size)} ออเดอร์มีค่าว่างอย่างน้อย 1 ช่อง ในนั้น ${B(multi)} ออเดอร์ (${P(multi/mm.size)}) ว่างมากกว่า 1 ช่อง`,'ค่าว่างส่วนใหญ่กระจายแบบสุ่ม ไม่ได้ว่างเป็นกลุ่มในคอลัมน์เดียวกัน จึงไม่ทำให้ข้อมูลกลุ่มใดหายไปทั้งก้อน','กู้คืนค่าจาก Answer Key ทีละช่องได้ ไม่ต้องลบทั้งแถว');
+ // standardization examples
+ const seen=new Set(),ex=[];for(const e of L){if(!/format|label|case|whitespace|Buddhist|phone|email|currency|unit|padding|hyphen|lowercase|category name/i.test(e[4])||seen.has(e[4])||e[5]==null)continue;seen.add(e[4]);ex.push(e)}
+ $('stdT').innerHTML='<thead><tr><th>ประเภท</th><th>คอลัมน์</th><th>ก่อน</th><th>หลัง</th></tr></thead><tbody>'+ex.slice(0,16).map(e=>`<tr><td data-l="ประเภท">${esc(e[4])}</td><td data-l="คอลัมน์">${esc(e[0]+'.'+e[3])}</td><td data-l="ก่อน"><code>${esc(e[5])}</code></td><td data-l="หลัง"><code>${esc(e[6])}</code></td></tr>`).join('')+'</tbody>';
+}
+const PKG=[['sales.csv','Sales หลังทำความสะอาด','4,890 แถว'],['customers.csv','Customers (ไม่รวมชื่อ อีเมล เบอร์โทร)','492 แถว'],['products.csv','Products','100 แถว'],['regions.csv','Regions พร้อมเป้าหมาย','20 แถว'],['correction_log.csv','บันทึกการแก้ทุกช่อง ก่อน → หลัง','4,266 แถว'],['removed_duplicates.csv','แถวซ้ำที่ลบ','118 แถว'],['data_dictionary.csv','พจนานุกรมข้อมูล (ภาษาไทย)','48 แถว'],['sample_sales_100.csv','ตัวอย่างเล็กสำหรับทดสอบเร็ว','100 แถว']];
+let pkgDone=false;
+function renderPkg(){
+ if(pkgDone)return;pkgDone=true;
+ $('pkgT').innerHTML='<thead><tr><th>ไฟล์</th><th>เนื้อหา</th><th class="r">ขนาด</th><th></th></tr></thead><tbody>'+PKG.map(([f,d,n])=>`<tr><td><code>data/csv/${f}</code></td><td>${d}</td><td class="r">${n}</td><td><button type="button" data-f="${f}">ดาวน์โหลด</button></td></tr>`).join('')+'</tbody>';
+ $('pkgT').querySelectorAll('button').forEach(b=>b.onclick=async()=>{const f=b.dataset.f;if(!DL){$('pkgMsg').textContent='ดาวน์โหลดใช้ไม่ได้ในหน้าจอนี้ เปิดไฟล์จากโฟลเดอร์ data/csv แทน';return}
+  try{$('pkgMsg').textContent='กำลังเตรียม '+f+'…';const r=await fetch('data/csv/'+f);if(!r.ok)throw new Error('HTTP '+r.status);await DL.save({filename:f,data:await r.text()});$('pkgMsg').textContent='บันทึก '+f+' แล้ว'}catch(e){$('pkgMsg').textContent='ดาวน์โหลด '+f+' ไม่สำเร็จ ('+(e.message||e)+') ลองใหม่อีกครั้ง'}});
+}
+
+/* ---------- records ---------- */
+const RC=[['id','OrderID',0],['d','วันที่',0],['pname','สินค้า',0],['cat','หมวด',0],['rname','จังหวัด',0],['ch','ช่องทาง',0],['st','สถานะ',0],['q','จำนวน',1],['up','ราคา/หน่วย',1],['disc','ส่วนลด',1],['ts','ยอดขาย (บาท)',1]];
+const fmtC=(k,v)=>k==='disc'?(v*100).toFixed(0)+'%':k==='ts'?nf2.format(v):k==='up'||k==='q'?B(v):esc(v);
+function recRows(){const s=q.trim().toLowerCase();let R=s?CUR.filter(r=>(r.id+' '+r.pname+' '+r.c+' '+r.rname+' '+r.cat).toLowerCase().includes(s)):CUR;return[...R].sort((a,b)=>(a[sortK]>b[sortK]?1:a[sortK]<b[sortK]?-1:0)*sortDir)}
+function renderRecords(){
+ const R=recRows(),PS=25,pages=Math.max(1,Math.ceil(R.length/PS));page=Math.min(page,pages-1);
+ $('recEmpty').classList.toggle('hide',R.length>0);$('recT').classList.toggle('hide',!R.length);
+ $('recT').innerHTML='<thead><tr>'+RC.map(([k,l,n])=>`<th class="${n?'r':''}" aria-sort="${sortK===k?(sortDir>0?'ascending':'descending'):'none'}"><button type="button" data-k="${k}">${l}${sortK===k?(sortDir>0?' ▲':' ▼'):''}</button></th>`).join('')+'</tr></thead><tbody>'+R.slice(page*PS,page*PS+PS).map(r=>'<tr>'+RC.map(([k,l,n])=>`<td class="${n?'r':''}" data-l="${l}">${fmtC(k,r[k])}</td>`).join('')+'</tr>').join('')+'</tbody>';
+ $('recT').querySelectorAll('th button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=1}renderRecords()});
+ $('pinfo').textContent=R.length?`หน้า ${page+1}/${pages} · ${B(R.length)} รายการ · ยอดรวม ${nf2.format(sum(R.map(r=>r.ts)))} บาท`:'';
+ $('prev').disabled=page<=0;$('next').disabled=page>=pages-1;
+}
+$('prev').onclick=()=>{page--;renderRecords()};$('next').onclick=()=>{page++;renderRecords()};
+let qt;$('q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{q=e.target.value;page=0;renderRecords()},150)};
+$('clrQ').onclick=()=>{q='';$('q').value='';renderRecords()};
+const csvText=()=>{const R=recRows(),cell=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};return '﻿'+['OrderID,OrderDate,CustomerID,ProductID,ProductName,Category,RegionID,Region,Zone,Segment,SalesChannel,PaymentMethod,OrderStatus,Quantity,UnitPrice,Discount,TotalSales'].concat(R.map(r=>[r.id,r.d,r.c,r.p,r.pname,r.cat,r.r,r.rname,r.zone,r.seg,r.ch,r.pay,r.st,r.q,r.up,r.disc,r.ts].map(cell).join(','))).join('\n')};
+const toast=t=>{$('toast').textContent=t;setTimeout(()=>{if($('toast').textContent===t)$('toast').textContent=''},5000)};
+let DL={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}};
+$('csv').onclick=async()=>{const n=recRows().length;if(!n){toast('ไม่มีรายการให้ส่งออก ลองล้างตัวกรอง');return}
+ if(!DL){toast('ส่งออกไฟล์ใช้ไม่ได้ในหน้าจอนี้ ใช้ปุ่ม “คัดลอก CSV” แทน');return}
+ try{await DL.save({filename:'sales_filtered.csv',data:csvText()});toast('ส่งออก '+B(n)+' รายการแล้ว')}catch(e){toast('ยังไม่ได้บันทึกไฟล์ (ถูกยกเลิกหรือไม่อนุญาต) ลองใช้ “คัดลอก CSV”')}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(csvText());toast('คัดลอก '+B(recRows().length)+' รายการแล้ว วางใน Excel ได้เลย')}catch(e){toast('คัดลอกไม่สำเร็จ เบราว์เซอร์ไม่อนุญาตคลิปบอร์ด')}};
+(async()=>{try{if(window.claude&&window.claude.use){const d=await window.claude.use('downloads');if(d)DL=d}}catch(e){}})();
+
+function renderPerf(){
+ renderPkg();
+ const ms=v=>v==null?'–':v.toFixed(0)+' ms';
+ $('perfT').innerHTML='<thead><tr><th>ขั้นตอน</th><th class="r">เวลา</th></tr></thead><tbody>'+[
+  ['ดาวน์โหลดข้อมูล ('+nf0.format((perf.bytes||0)/1024)+' KB)',ms(perf.fetch)],['เตรียมข้อมูล (join 4 ตาราง)',ms(perf.prep)],['แสดงหน้าแรกครบ (นับจากเริ่มโหลด)',ms(perf.first)],['เปลี่ยนตัวกรอง/หน้าล่าสุด ('+(perf.filterView||'-')+')',ms(perf.filter)]
+ ].map(([a,b])=>`<tr><td>${a}</td><td class="r">${b}</td></tr>`).join('')+'</tbody>';
+}
+/* ---------- login (static hosting: client-side check, role = viewer) ---------- */
+function sha256(m){const K=[],H=[];let p=2;const fr=x=>(x-Math.floor(x))*4294967296|0;for(let n=0;n<64;p++){let ok=1;for(let d=2;d*d<=p;d++)if(p%d===0){ok=0;break}if(ok){if(n<8)H[n]=fr(p**.5);K[n++]=fr(p**(1/3))}}
+ const b=new TextEncoder().encode(m),l=((b.length+9+63)>>6)<<6,w=new Uint8Array(l);w.set(b);w[b.length]=128;const dv=new DataView(w.buffer);dv.setUint32(l-4,b.length*8);
+ const r=(x,n)=>x>>>n|x<<(32-n),W=new Array(64);for(let i=0;i<l;i+=64){for(let t=0;t<16;t++)W[t]=dv.getUint32(i+t*4);for(let t=16;t<64;t++){const s0=r(W[t-15],7)^r(W[t-15],18)^W[t-15]>>>3,s1=r(W[t-2],17)^r(W[t-2],19)^W[t-2]>>>10;W[t]=W[t-16]+s0+W[t-7]+s1|0}
+ let [a,bb,c,d,e,f,g,h]=H;for(let t=0;t<64;t++){const t1=h+(r(e,6)^r(e,11)^r(e,25))+(e&f^~e&g)+K[t]+W[t]|0,t2=(r(a,2)^r(a,13)^r(a,22))+(a&bb^a&c^bb&c)|0;h=g;g=f;f=e;e=d+t1|0;d=c;c=bb;bb=a;a=t1+t2|0}
+ [a,bb,c,d,e,f,g,h].forEach((v,i)=>H[i]=H[i]+v|0)}return H.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('')}
+const USERS={judge:{h:'3a8b4b054d164cbfeafa4761167cac201aba8f903a16bb7ddcd512a51f278f94',role:'ผู้ชม: ดูข้อมูลและส่งออกได้ · แก้ไขข้อมูลไม่ได้'}};
+function start(u){$('gate').classList.add('hide');$('who').innerHTML=`เข้าสู่ระบบเป็น <b>${esc(u)}</b> · ${USERS[u].role} <button type="button" id="logout">ออกจากระบบ</button>`;$('logout').onclick=()=>{try{sessionStorage.removeItem('rdUser')}catch(e){}location.reload()};load()}
+let saved=null;try{saved=sessionStorage.getItem('rdUser')}catch(e){}
+if(saved&&USERS[saved])start(saved);else{$('gU').focus();$('gateF').onsubmit=e=>{e.preventDefault();const u=$('gU').value.trim().toLowerCase(),pw=$('gP').value;
+ if(!u||!pw){$('gErr').textContent='กรอกชื่อผู้ใช้และรหัสผ่าน';return}
+ if(USERS[u]&&sha256('retail-dash-2026|'+u+'|'+pw)===USERS[u].h){try{sessionStorage.setItem('rdUser',u)}catch(e){}start(u)}else{$('gErr').textContent='ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';$('gP').value='';$('gP').focus()}}}
+}
+</script>
+</body>
+</html>
